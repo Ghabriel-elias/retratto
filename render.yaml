@@ -1,0 +1,42 @@
+# Render Blueprint: free Docker web service for the Laravel API.
+# Values marked sync: false are secrets typed in the Render dashboard, never committed.
+services:
+  - type: web
+    name: retratto-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_KEY_SEED
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: postgres
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_SCHEMA
+        value: retratto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: FRONTEND_URLS
+        value: https://ghabriel-elias.github.io
+      - key: FREE_CREDITS
+        value: "5"
+      - key: DAILY_GENERATION_LIMIT
+        value: "30"

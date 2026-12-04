@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-brand-50: #f0f7f6;
+  --color-brand-100: #d9ece9;
+  --color-brand-500: #14857a;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0b5c56;
+  --color-ink: #1c1b19;
+  --color-paper: #faf8f4;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}
