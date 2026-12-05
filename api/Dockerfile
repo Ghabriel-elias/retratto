@@ -1,7 +1,10 @@
 # Laravel API served by FrankenPHP (PHP + web server in one binary).
 FROM dunglas/frankenphp:1-php8.4-bookworm
 
-RUN install-php-extensions pdo_pgsql intl zip opcache pcntl
+RUN install-php-extensions pdo_pgsql intl zip opcache pcntl \
+    # The image grants the binary a file capability to bind ports < 1024; hosts that block
+    # capabilities (Render) then refuse to run it (exit 126). Port 8080 does not need it.
+    && setcap -r /usr/local/bin/frankenphp
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
