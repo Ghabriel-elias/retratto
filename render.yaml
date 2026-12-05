@@ -16,14 +16,15 @@ services:
         generateValue: true
       - key: DB_CONNECTION
         value: pgsql
+      # Supabase project "retratto" (us-east-1), session pooler: IPv4, works from Render.
       - key: DB_HOST
-        sync: false
+        value: aws-2-us-east-1.pooler.supabase.com
       - key: DB_PORT
         value: "5432"
       - key: DB_DATABASE
         value: postgres
       - key: DB_USERNAME
-        sync: false
+        value: postgres.ptoerpelbgspxqopsuuf
       - key: DB_PASSWORD
         sync: false
       - key: DB_SSLMODE
