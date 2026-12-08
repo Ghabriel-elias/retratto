@@ -8,6 +8,8 @@ fi
 
 php artisan app:ensure-schema
 php artisan migrate --force
+# The free instance sleeps when idle, so every boot also clears photos past the 72 h window.
+php artisan app:purge-photos
 php artisan config:cache
 php artisan route:cache
 

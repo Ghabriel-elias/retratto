@@ -1,16 +1,262 @@
+/* VOICE   occasion: a friendly product page that should feel like a real photo studio, not a template
+   IDEA    the photo booth: you walk in with a phone selfie and walk out with a strip of finished portraits
+   PICTURE a selfie pinned beside a white photo-booth strip of five portraits, switchable between two people
+   COLOUR  booth red from the logo as the big field, white paper, warm ink, blush pink support, one sun-yellow sticker
+   TYPE    Archivo condensed 800 for signage-like titles + Inter for text
+   LAYOUT  laptop: red band with title across the top and the strip full width beneath; phone: title, selfie, 3x2 grid */
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --color-brand-50: #f0f7f6;
-  --color-brand-100: #d9ece9;
-  --color-brand-500: #14857a;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #0b5c56;
-  --color-ink: #1c1b19;
-  --color-paper: #faf8f4;
+  --font-display: "Archivo", "Arial Narrow", "Segoe UI", sans-serif;
+  --color-red: #d92d36;
+  --color-red-deep: #b51f28;
+  --color-pink: #ffe4e3;
+  --color-ink: #1c1515;
+  --color-muted: #6e5f5f;
+  --color-line: #ecdcdc;
+  --color-sun: #ffd23f;
+  --color-paper: #ffffff;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
-  @apply bg-paper text-ink antialiased;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 16px/1.55 var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  min-width: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: max(20px, 4vw);
+}
+
+/* A printed photo: white border, slightly thicker at the bottom like booth paper. */
+.print {
+  background: #fff;
+  padding: 8px 8px 10px;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 10px 24px -14px rgb(60 0 0 / 0.45);
+}
+
+.print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.field:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 2px;
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0 14px;
+  font-size: 16px;
+}
+
+.field:focus {
+  border-color: var(--color-red);
+  outline: none;
+}
+
+@keyframes develop {
+  from { filter: grayscale(1) brightness(1.6) blur(6px); opacity: 0.2; }
+  to { filter: none; opacity: 1; }
+}
+
+.develop {
+  animation: develop 1.1s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .develop { animation: none; }
+}
+
+button:not(:disabled),
+[role="button"],
+label:has(> input[type="file"]),
+label:has(> input[type="checkbox"]) {
+  cursor: pointer;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgb(60 0 0 / 0.55);
+}
+
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.legal a {
+  color: var(--color-red);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* How-it-works clips: the cursor's tap ring, and the upload bar. */
+@keyframes tap {
+  from { transform: scale(0.3); opacity: 0.8; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+.tap {
+  animation: tap 0.45s ease-out both;
+}
+
+@keyframes fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.fill {
+  animation: fill 1.1s ease-out both;
+}
+
+
+/* FAQ accordion: the answer slides open (and closed) where the browser can animate <details>, and fades in
+   everywhere. Browsers without ::details-content drop that rule and simply open instantly with the fade. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+.faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
+}
+
+.faq[open]::details-content {
+  block-size: auto;
+}
+
+@keyframes faq-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.faq[open] > p {
+  animation: faq-in 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content { transition: none; }
+  .faq[open] > p { animation: none; }
+}
+
+/* Login booth: each new print comes out of the phone, the phone flashes, and the occasions scroll by. */
+@keyframes deal {
+  from { transform: translate(-170px, 150px) rotate(-18deg) scale(0.45); }
+}
+
+.deal {
+  animation: deal 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes flash {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+
+.flash {
+  animation: flash 0.6s ease-out both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise {
+  animation: rise 0.45s ease-out both;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal, .flash, .rise, .marquee { animation: none; }
+}
+
+/* Studio dropdowns: the list drops in quickly under its button. */
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+.pop {
+  animation: pop 0.14s ease-out both;
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop { animation: none; }
+}
+
+/* Studio "Aleatório": the die tumbles on each roll. */
+@keyframes roll {
+  from { transform: rotate(-200deg) scale(0.7); }
+}
+
+.roll {
+  animation: roll 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll { animation: none; }
 }

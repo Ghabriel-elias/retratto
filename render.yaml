@@ -38,6 +38,22 @@ services:
       - key: FRONTEND_URLS
         value: https://ghabriel-elias.github.io
       - key: FREE_CREDITS
-        value: "5"
+        value: "1"
+      - key: FREE_IP_DAYS
+        value: "30"
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        value: contato.retratto@gmail.com
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: contato.retratto@gmail.com
+      - key: MAIL_FROM_NAME
+        value: Retratto
       - key: DAILY_GENERATION_LIMIT
         value: "30"

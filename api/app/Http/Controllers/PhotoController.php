@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Photo;
 use App\Models\User;
 use App\Services\GeminiImageService;
+use App\Support\Styles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,11 +16,7 @@ class PhotoController extends Controller
 {
     public function styles(): JsonResponse
     {
-        $styles = collect(config('estudio.styles'))
-            ->map(fn (array $s, string $id) => ['id' => $id, 'name' => $s['name'], 'description' => $s['description']])
-            ->values();
-
-        return response()->json(['styles' => $styles]);
+        return response()->json(Styles::catalog());
     }
 
     public function index(Request $request): JsonResponse
@@ -33,22 +30,32 @@ class PhotoController extends Controller
 
     public function store(Request $request, GeminiImageService $gemini): JsonResponse
     {
-        $styleIds = array_keys(config('estudio.styles'));
         $data = $request->validate([
             'selfies' => ['required', 'array', 'min:1', 'max:'.config('estudio.max_selfies')],
             'selfies.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
-            'styles' => ['required', 'array', 'min:1', 'max:'.count($styleIds)],
-            'styles.*' => ['required', 'string', 'distinct', Rule::in($styleIds)],
+            'styles' => ['required', 'array', 'min:1', 'max:'.config('estudio.max_per_order')],
+            'styles.*' => ['required', 'array'],
+            'styles.*.occasion' => ['required', 'string', Rule::in(array_keys(config('estudio.occasions')))],
+            'styles.*.background' => ['nullable', 'string'],
+            'styles.*.outfit' => ['nullable', 'string'],
+            'styles.*.expression' => ['nullable', 'string'],
             'consent' => ['accepted'],
         ], [
             'consent.accepted' => 'Você precisa autorizar o uso das fotos.',
+            'styles.max' => 'Escolha no máximo :max fotos por pedido.',
         ]);
+
+        // One entry per photo; the same combination may be ordered twice to get two takes.
+        $items = [];
+        foreach (array_values($data['styles']) as $i => $item) {
+            $items[] = Styles::resolve($item, $i);
+        }
 
         Photo::purgeExpired();
 
         /** @var User $user */
         $user = $request->user();
-        $count = count($data['styles']);
+        $count = count($items);
 
         if (Photo::createdToday()->count() + $count > config('estudio.daily_limit')) {
             return response()->json(['message' => 'Limite de fotos do dia atingido. Tente amanhã.'], 429);
@@ -66,22 +73,25 @@ class PhotoController extends Controller
         ], $data['selfies']);
 
         $identity = config('estudio.identity_prompt');
-        $prompts = collect($data['styles'])
-            ->mapWithKeys(fn (string $id) => [$id => config("estudio.styles.$id.prompt").' '.$identity])
-            ->all();
+        // Keyed "p0", "p1"... so two identical combinations stay separate requests.
+        $prompts = [];
+        foreach ($items as $i => $item) {
+            $prompts["p$i"] = $item['prompt'].' '.$identity;
+        }
 
         $results = $gemini->generate($selfies, $prompts);
 
         $created = [];
         $failed = [];
-        foreach ($results as $style => $image) {
+        foreach ($items as $i => $item) {
+            $image = $results["p$i"] ?? null;
             if (! $image) {
-                $failed[] = $style;
+                $failed[] = $item['label'];
 
                 continue;
             }
             $created[] = $user->photos()->create([
-                'style' => $style,
+                'style' => $item['key'],
                 'mime' => $image['mime'],
                 'image_base64' => $image['base64'],
             ]);
@@ -101,6 +111,7 @@ class PhotoController extends Controller
     public function image(Request $request, Photo $photo): Response
     {
         abort_unless((int) $photo->user_id === (int) $request->user()->id, 404);
+        abort_if($photo->created_at->lt(now()->subHours(config('estudio.retention_hours'))), 404);
 
         return response(base64_decode($photo->image_base64), 200, [
             'Content-Type' => $photo->mime,

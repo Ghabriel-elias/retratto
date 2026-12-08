@@ -42,7 +42,7 @@ class PhotoTest extends TestCase
         $this->fakeGemini();
         $user = User::factory()->create(['credits' => 5]);
 
-        $this->generate($user, ['linkedin', 'casual'])
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])
             ->assertCreated()
             ->assertJsonCount(2, 'photos')
             ->assertJsonPath('user.credits', 3);
@@ -57,7 +57,7 @@ class PhotoTest extends TestCase
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'boom']], 500)]);
         $user = User::factory()->create(['credits' => 5]);
 
-        $this->generate($user, ['linkedin'])->assertStatus(502)->assertJsonPath('failed', ['linkedin']);
+        $this->generate($user, [['occasion' => 'linkedin']])->assertStatus(502)->assertJsonPath('failed', ['LinkedIn · Cinza de estúdio · Blazer']);
         $this->assertSame(5, $user->fresh()->credits);
     }
 
@@ -66,7 +66,7 @@ class PhotoTest extends TestCase
         $this->fakeGemini();
         $user = User::factory()->create(['credits' => 1]);
 
-        $this->generate($user, ['linkedin', 'casual'])->assertStatus(402);
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(402);
         Http::assertNothingSent();
     }
 
@@ -76,8 +76,8 @@ class PhotoTest extends TestCase
 
         $this->actingAs($user)->postJson('/api/photos', [
             'selfies' => [UploadedFile::fake()->image('selfie.jpg')],
-            'styles' => ['nope'],
-        ])->assertStatus(422)->assertJsonValidationErrors(['styles.0', 'consent']);
+            'styles' => [['occasion' => 'nope']],
+        ])->assertStatus(422)->assertJsonValidationErrors(['styles.0.occasion', 'consent']);
     }
 
     public function test_daily_limit_protects_budget(): void
@@ -86,7 +86,7 @@ class PhotoTest extends TestCase
         config(['estudio.daily_limit' => 1]);
         $user = User::factory()->create(['credits' => 5]);
 
-        $this->generate($user, ['linkedin', 'casual'])->assertStatus(429);
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(429);
         $this->assertSame(5, $user->fresh()->credits);
     }
 
@@ -106,5 +106,81 @@ class PhotoTest extends TestCase
 
         $this->actingAs($user)->getJson('/api/photos')->assertOk()->assertJsonCount(0, 'photos');
         $this->assertDatabaseMissing('photos', ['id' => $old->id]);
+    }
+
+    public function test_combination_is_built_into_the_prompt_and_label(): void
+    {
+        $this->fakeGemini();
+        $user = User::factory()->create(['credits' => 5]);
+
+        $this->generate($user, [['occasion' => 'linkedin', 'background' => 'escritorio', 'outfit' => 'terno', 'expression' => 'serio']])
+            ->assertCreated()
+            ->assertJsonPath('photos.0.style', 'linkedin')
+            ->assertJsonPath('photos.0.label', 'LinkedIn · Escritório · Terno');
+
+        Http::assertSent(fn ($request) => str_contains($request->body(), 'dark charcoal suit')
+            && str_contains($request->body(), 'modern office')
+            && str_contains($request->body(), 'serious, confident'));
+        $this->assertSame('linkedin:escritorio:terno:serio', Photo::first()->style);
+    }
+
+    public function test_same_combination_twice_makes_two_photos(): void
+    {
+        $this->fakeGemini();
+        $user = User::factory()->create(['credits' => 5]);
+
+        $this->generate($user, [['occasion' => 'casual'], ['occasion' => 'casual']])
+            ->assertCreated()
+            ->assertJsonCount(2, 'photos')
+            ->assertJsonPath('user.credits', 3);
+    }
+
+    public function test_rejects_an_option_the_occasion_does_not_offer(): void
+    {
+        $this->fakeGemini();
+        $user = User::factory()->create(['credits' => 5]);
+
+        // A 3x4 photo always has a white background.
+        $this->generate($user, [['occasion' => '3x4', 'background' => 'escritorio']])
+            ->assertStatus(422)->assertJsonValidationErrors(['styles.0']);
+        $this->assertSame(5, $user->fresh()->credits);
+        Http::assertNothingSent();
+    }
+
+    public function test_limits_photos_per_order(): void
+    {
+        $user = User::factory()->create(['credits' => 10]);
+
+        $this->generate($user, array_fill(0, 6, ['occasion' => 'linkedin']))
+            ->assertStatus(422)->assertJsonValidationErrors(['styles']);
+    }
+
+    public function test_lists_the_style_catalog(): void
+    {
+        $this->getJson('/api/styles')
+            ->assertOk()
+            ->assertJsonPath('max_per_order', 5)
+            ->assertJsonPath('occasions.0.id', 'linkedin')
+            ->assertJsonPath('backgrounds.escritorio.name', 'Escritório');
+    }
+
+    public function test_old_photos_keep_a_readable_label(): void
+    {
+        $user = User::factory()->create();
+        $user->photos()->create(['style' => 'formatura', 'mime' => 'image/jpeg', 'image_base64' => 'eA==']);
+
+        $this->actingAs($user)->getJson('/api/photos')->assertJsonPath('photos.0.label', 'Formatura');
+    }
+
+    public function test_every_occasion_option_exists_in_the_catalog(): void
+    {
+        foreach (config('estudio.occasions') as $id => $occasion) {
+            foreach (['backgrounds', 'outfits', 'expressions'] as $group) {
+                $this->assertNotEmpty($occasion[$group], "$id has no $group");
+                foreach ($occasion[$group] as $option) {
+                    $this->assertNotNull(config("estudio.$group.$option"), "$id uses unknown $group option $option");
+                }
+            }
+        }
     }
 }

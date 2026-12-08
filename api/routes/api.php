@@ -15,6 +15,8 @@ Route::middleware('throttle:10,1')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::post('/email/resend', [AuthController::class, 'resendCode'])->middleware('throttle:3,10');
     Route::delete('/me', [PhotoController::class, 'destroyAccount']);
 
     Route::get('/photos', [PhotoController::class, 'index']);
