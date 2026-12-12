@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { DevelopingPrint, PhotoCard, RevealDialog, type Reveal } from '../components/PhotoViews'
+import { RevealDialog, type Reveal } from '../components/PhotoViews'
 import { api, type Catalog, type Choice, type Occasion, type Photo, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
 import { examplePhoto, type ExamplePerson } from '../lib/examples'
 
 const MAX_SELFIES = 3
@@ -32,30 +33,24 @@ const totalOf = (list: Item[]) => list.reduce((n, it) => n + it.qty, 0)
 
 export function Studio() {
   const { user, loading, setUser } = useAuth()
-  const [catalog, setCatalog] = useState<Catalog>()
-  const [photos, setPhotos] = useState<Photo[]>([])
+  const { data: catalog } = useStyles(Boolean(user))
+  const addPhotos = useAddPhotos()
+  const deletePhoto = useDeletePhoto()
   const [selfies, setSelfies] = useState<File[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState<string[]>([])
   const [reveal, setReveal] = useState<Reveal | null>(null)
+  const [revealOpen, setRevealOpen] = useState(false)
   const [welcome, setWelcome] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
-
-  useEffect(() => {
-    if (!user) return
-    api
-      .styles()
-      .then(setCatalog)
-      .catch(() => undefined)
-    api
-      .photos()
-      .then((r) => setPhotos(r.photos))
-      .catch(() => undefined)
-  }, [user])
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
-  const closeReveal = useCallback(() => setReveal(null), [])
+  // Closing while the photos are being made only hides the dialog; the pill at the bottom brings it back.
+  const closeReveal = useCallback(() => {
+    setRevealOpen(false)
+    setReveal((cur) => (cur?.phase === 'working' ? cur : null))
+  }, [])
 
   if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
   if (!user) return <Navigate to="/entrar" replace />
@@ -130,28 +125,29 @@ export function Studio() {
     const labels = items.flatMap((it) => Array<string>(it.qty).fill(labelOf(it)))
     setBusy(labels)
     setReveal({ phase: 'working', labels })
+    setRevealOpen(true)
     try {
       const r = await api.generate(
         selfies,
         items.flatMap(({ occasion, background, outfit, expression, qty }) => Array<Choice>(qty).fill({ occasion, background, outfit, expression })),
       )
       setUser(r.user)
-      setPhotos((cur) => [...r.photos, ...cur])
+      addPhotos(r.photos)
       setItems([])
-      // Only reopen if the person did not close the dialog while waiting.
-      setReveal((cur) => (cur ? { phase: 'done', photos: r.photos, failed: r.failed } : cur))
+      setReveal({ phase: 'done', photos: r.photos, failed: r.failed })
     } catch (e) {
       setReveal({ phase: 'error', text: (e as Error).message })
+      setRevealOpen(true)
     } finally {
       setBusy([])
     }
   }
 
   async function removePhoto(id: number) {
-    await api.deletePhoto(id).catch(() => undefined)
-    setPhotos((cur) => cur.filter((p) => p.id !== id))
+    await deletePhoto.mutateAsync(id).catch(() => undefined)
     setReveal((cur) => (cur?.phase === 'done' ? { ...cur, photos: cur.photos.filter((p) => p.id !== id) } : cur))
   }
+
 
   const photoLabel = (p: Photo) => p.label ?? occasionOf(p.style)?.name ?? p.style
 
@@ -395,23 +391,17 @@ export function Studio() {
           </div>
         </div>
 
-        <section className="mt-14">
-          <h2 className="display text-[clamp(28px,4vw,40px)]">Suas fotos</h2>
-          {photos.length === 0 && !generating ? (
-            <p className="mt-3 text-muted">Nenhuma foto ainda. Elas aparecem aqui assim que ficarem prontas.</p>
-          ) : (
-            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-              {busy.map((label, i) => (
-                <DevelopingPrint key={`busy-${i}`} label={label} />
-              ))}
-              {photos.map((p) => (
-                <PhotoCard key={p.id} photo={p} label={photoLabel(p)} onDelete={() => removePhoto(p.id)} />
-              ))}
-            </div>
-          )}
-        </section>
       </div>
-      {reveal && <RevealDialog reveal={reveal} labelOf={photoLabel} onDelete={removePhoto} onClose={closeReveal} />}
+      {reveal && revealOpen && <RevealDialog reveal={reveal} labelOf={photoLabel} onDelete={removePhoto} onClose={closeReveal} />}
+      {reveal && !revealOpen && (
+        <button
+          onClick={() => setRevealOpen(true)}
+          className="rise fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink py-2.5 pr-2.5 pl-5 text-sm font-medium text-white shadow-[0_14px_34px_-12px_rgb(3_30_50/0.7)]"
+        >
+          {reveal.phase === 'working' ? 'Revelando suas fotos…' : 'Suas fotos foram reveladas'}
+          <span className="rounded-full bg-white px-3 py-1 text-ink">Ver</span>
+        </button>
+      )}
     </div>
   )
 }

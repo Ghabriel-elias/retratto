@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { api, type Photo } from '../lib/api'
+import { Link } from 'react-router-dom'
+import type { Photo } from '../lib/api'
 import { expiresLabel } from '../lib/format'
+import { usePhotoImage } from '../lib/queries'
 
 // "Advocacia · Escritório · Terno" → occasion on top, the rest underneath.
 function splitLabel(label: string) {
@@ -34,23 +36,9 @@ export function DevelopingPrint({ label }: { label?: string }) {
 const pill = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition active:translate-y-px'
 
 export function PhotoCard({ photo, label, onDelete }: { photo: Photo; label: string; onDelete: () => void }) {
-  const [src, setSrc] = useState<string>()
+  const { data: src } = usePhotoImage(photo.id)
   const [confirming, setConfirming] = useState(false)
   const { title, detail } = splitLabel(label)
-
-  useEffect(() => {
-    let url: string | undefined
-    api
-      .photoBlob(photo.id)
-      .then((b) => {
-        url = URL.createObjectURL(b)
-        setSrc(url)
-      })
-      .catch(() => undefined)
-    return () => {
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [photo.id])
 
   return (
     <figure>
@@ -161,7 +149,7 @@ export function RevealDialog({
     body = (
       <>
         <Heading id={titleId} title={reveal.labels.length === 1 ? 'Revelando sua foto' : `Revelando suas ${reveal.labels.length} fotos`}>
-          Leva de 10 a 30 segundos. Pode fechar esta janela: as fotos aparecem em "Suas fotos" quando ficarem prontas.
+          Leva de 10 a 30 segundos. Pode fechar esta janela: as fotos aparecem em Minhas fotos quando ficarem prontas.
         </Heading>
         <div className="mt-5" aria-live="polite">
           <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -185,7 +173,7 @@ export function RevealDialog({
     body = (
       <>
         <Heading id={titleId} title={reveal.photos.length === 1 ? 'Sua foto foi revelada' : 'Suas fotos foram reveladas'}>
-          Baixe agora ou depois, em "Suas fotos". Cada foto fica disponível por 72 horas.
+          Baixe agora ou depois, em Minhas fotos. Cada foto fica disponível por 72 horas.
         </Heading>
         {reveal.failed.length > 0 && (
           <p className="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-deep">
@@ -230,7 +218,12 @@ export function RevealDialog({
         </button>
         {body}
         {!working && (
-          <div className="mt-8 flex justify-end">
+          <div className="mt-8 flex flex-wrap justify-end gap-3">
+            {reveal.phase === 'done' && reveal.photos.length > 0 && (
+              <Link to="/fotos" className="btn bg-white text-ink ring-1 ring-line hover:ring-ink/30">
+                Ver minhas fotos
+              </Link>
+            )}
             <button onClick={onClose} className="btn bg-ink text-white hover:bg-black">
               {reveal.phase === 'done' && reveal.photos.length ? 'Montar mais fotos' : 'Fechar'}
             </button>

@@ -58,9 +58,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className={onHome ? 'bg-brand' : 'border-b border-line bg-white'}>
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
           <Logo light={onHome} />
-          <nav className="flex items-center gap-1 text-[15px] sm:gap-5">
-            {onHome && (
-              <span className="hidden items-center gap-6 text-white/90 md:flex">
+          <nav className="flex items-center gap-2 text-[15px] sm:gap-3">
+            {onHome && !user && (
+              <span className="mr-3 hidden items-center gap-6 text-white/90 md:flex">
                 {SECTIONS.map((s) => (
                   <SectionLink key={s.id} id={s.id} className="hover:text-white">{s.label}</SectionLink>
                 ))}
@@ -68,27 +68,23 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
             {user ? (
               <>
-                <span className={`rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap ${onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'}`}>
+                <span className="mr-2 hidden items-center gap-1 md:flex">
+                  <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Estúdio</NavLink>
+                  <NavLink to="/fotos" light={onHome} active={pathname === '/fotos'}>Minhas fotos</NavLink>
+                </span>
+                <span
+                  className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ${
+                    onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'
+                  }`}
+                >
                   {creditsLabel(user.credits)}
                 </span>
-                {pathname !== '/estudio' && (
-                  <Link
-                    to="/estudio"
-                    className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-brand text-white hover:bg-brand-deep'}`}
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4">
-                      <path d="M3 7.5A1.5 1.5 0 014.5 6h2l1.2-1.8h4.6L13.5 6h2A1.5 1.5 0 0117 7.5v7a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5z" strokeLinejoin="round" />
-                      <circle cx="10" cy="10.8" r="2.8" />
-                    </svg>
-                    Criar fotos
-                  </Link>
-                )}
                 <Link
                   to="/perfil"
                   aria-label="Meu perfil"
                   title="Meu perfil"
                   className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold transition ${
-                    onHome ? 'bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25' : 'bg-ink text-white hover:bg-brand-deep'
+                    onHome ? 'bg-white text-brand hover:bg-brand-soft' : 'bg-ink text-white hover:bg-brand-deep'
                   } ${pathname === '/perfil' ? 'ring-2 ring-brand ring-offset-2' : ''}`}
                 >
                   {user.name.trim().charAt(0).toUpperCase()}
@@ -119,7 +115,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <FooterCol title="Sua conta">
             {user ? (
               <>
-                <Link to="/estudio" className="hover:text-brand">Criar fotos</Link>
+                <Link to="/estudio" className="hover:text-brand">Estúdio</Link>
+                <Link to="/fotos" className="hover:text-brand">Minhas fotos</Link>
                 <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
@@ -144,6 +141,21 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </div>
+  )
+}
+
+function NavLink({ to, light, active, children }: { to: string; light: boolean; active: boolean; children: ReactNode }) {
+  const tone = light
+    ? active
+      ? 'bg-white/15 text-white'
+      : 'text-white/85 hover:bg-white/10 hover:text-white'
+    : active
+      ? 'bg-[#eaf2f8] text-ink'
+      : 'text-muted hover:bg-[#f5f9fc] hover:text-ink'
+  return (
+    <Link to={to} aria-current={active ? 'page' : undefined} className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition ${tone}`}>
+      {children}
+    </Link>
   )
 }
 

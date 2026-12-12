@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, tokenStore, type User } from './api'
+import { queryClient } from './queries'
 
 type AuthState = {
   user: User | null
@@ -26,12 +27,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback((token: string, u: User) => {
     tokenStore.set(token)
+    queryClient.clear()
     setUser(u)
   }, [])
 
   const signOut = useCallback(async () => {
     await api.logout().catch(() => undefined)
     tokenStore.clear()
+    // Another account may sign in next on this browser: drop everything cached for this one.
+    queryClient.clear()
     setUser(null)
   }, [])
 
