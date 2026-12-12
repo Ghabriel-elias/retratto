@@ -4,6 +4,7 @@ import { logoUrl } from '../lib/examples'
 import { COMPANY_CNPJ, CONTACT_EMAIL } from '../lib/legal'
 import { useAuth } from '../lib/auth'
 import { creditsLabel } from '../lib/format'
+import { AccountMenu } from './AccountMenu'
 import { Bone } from './Skeletons'
 
 const SECTIONS = [
@@ -85,16 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 >
                   {creditsLabel(user.credits)}
                 </span>
-                <Link
-                  to="/perfil"
-                  aria-label="Meu perfil"
-                  title="Meu perfil"
-                  className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold transition ${
-                    onHome ? 'bg-white text-brand hover:bg-brand-soft' : 'bg-ink text-white hover:bg-brand-deep'
-                  } ${pathname === '/perfil' ? 'ring-2 ring-brand ring-offset-2' : ''}`}
-                >
-                  {user.name.trim().charAt(0).toUpperCase()}
-                </Link>
+                <AccountMenu light={onHome} />
               </>
             ) : (
               <Link to="/entrar" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-ink text-white hover:bg-black'}`}>
@@ -123,7 +115,6 @@ export function Layout({ children }: { children: ReactNode }) {
               <>
                 <Link to="/estudio" className="hover:text-brand">Nova foto</Link>
                 <Link to="/fotos" className="hover:text-brand">Minhas fotos</Link>
-                <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
             ) : loading ? (

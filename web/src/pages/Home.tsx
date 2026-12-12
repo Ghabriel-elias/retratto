@@ -14,7 +14,7 @@ const FAQ = [
   ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Cada foto gerada usa 1 crédito.'],
   ['Serve para RG ou passaporte?', 'Não. A foto 3x4 é para currículo, crachá e cadastros. Documentos oficiais pedem a foto tirada pelo próprio órgão.'],
   ['Quanto tempo demora?', 'De 10 a 30 segundos por pedido. Se ninguém usou o site nos últimos minutos, o primeiro acesso pode levar até um minuto.'],
-  ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no seu perfil. A conta e todas as fotos são excluídas na hora.'],
+  ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no menu da sua conta (toque na sua inicial, no topo da página). A conta e todas as fotos são excluídas na hora.'],
 ]
 
 export function Home() {

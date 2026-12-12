@@ -63,7 +63,7 @@ export function Terms() {
       </Section>
 
       <Section title="Encerrar a conta">
-        <p>Você pode excluir a conta a qualquer momento no seu perfil. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos.</p>
+        <p>Você pode excluir a conta a qualquer momento, no menu da sua conta. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos.</p>
       </Section>
 
       <Section title="Mudanças e contato">

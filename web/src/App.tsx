@@ -5,7 +5,6 @@ import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { Photos } from './pages/Photos'
 import { Privacy } from './pages/Privacy'
-import { Profile } from './pages/Profile'
 import { Studio } from './pages/Studio'
 import { Terms } from './pages/Terms'
 
@@ -21,7 +20,6 @@ export default function App() {
             <Route path="/entrar" element={<Login />} />
             <Route path="/estudio" element={<Studio />} />
             <Route path="/fotos" element={<Photos />} />
-            <Route path="/perfil" element={<Profile />} />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="/termos" element={<Terms />} />
             <Route path="*" element={<Navigate to="/" replace />} />

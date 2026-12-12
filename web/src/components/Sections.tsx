@@ -329,7 +329,7 @@ const PROMISES = [
   ['clock', 'Fotos apagadas em 72 h', 'Baixe as que gostar. O resto é apagado sozinho.'],
   ['ban', 'Sua foto não treina IA', 'Não usamos suas selfies nem suas fotos para treinar nenhuma inteligência artificial.'],
   ['refresh', 'Crédito de volta se falhar', 'Se um estilo não sair, o crédito volta para a sua conta.'],
-  ['trash', 'Exclua quando quiser', 'A conta e todas as fotos somem na hora, direto no seu perfil.'],
+  ['trash', 'Exclua quando quiser', 'A conta e todas as fotos somem na hora, direto no menu da sua conta.'],
   ['lock', 'Conexão protegida', 'Tudo passa por HTTPS e cada pessoa só vê as próprias fotos.'],
 ]
 

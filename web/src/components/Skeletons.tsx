@@ -96,29 +96,3 @@ export function StudioSkeleton() {
     </Page>
   )
 }
-
-export function ProfileSkeleton() {
-  return (
-    <Page label="Carregando seu perfil">
-      <div className="mx-auto max-w-xl">
-        <Bone className="h-5 w-20" />
-        <div className="mt-6 flex items-center gap-4">
-          <Bone className="size-16 shrink-0 rounded-full" />
-          <div className="flex-1">
-            <Bone className="h-8 w-56 max-w-full" />
-            <Bone className="mt-2 h-4 w-44" />
-          </div>
-        </div>
-        <div className="mt-6 divide-y divide-line overflow-hidden rounded-2xl bg-white ring-1 ring-line">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex min-h-14 items-center justify-between px-5">
-              <Bone className="h-4 w-28" />
-              <Bone className="h-4 w-20" />
-            </div>
-          ))}
-        </div>
-        <Bone className="mt-6 h-14 w-full rounded-2xl" />
-      </div>
-    </Page>
-  )
-}
