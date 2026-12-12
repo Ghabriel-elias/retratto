@@ -14,8 +14,9 @@ use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
- * Credits bought by Pix through Mercado Pago. The order is saved first, Mercado Pago returns the Pix code, and the
- * credits are added once, when Mercado Pago reports the payment approved (webhook or the page polling).
+ * Credits bought by Pix through Mercado Pago (Orders API). The purchase is saved first, Mercado Pago returns the Pix
+ * code, and the credits are added once, when Mercado Pago reports the order paid (webhook or the page polling).
+ * The webhook URL is set in the Mercado Pago panel: /api/webhooks/mercadopago, event "Order".
  */
 class PaymentController extends Controller
 {
@@ -51,32 +52,34 @@ class PaymentController extends Controller
             'expires_at' => now()->addMinutes(config('estudio.pix_minutes')),
         ]);
 
+        $amount = number_format($plan['amount'] / 100, 2, '.', '');
         $payload = [
-            'transaction_amount' => $plan['amount'] / 100,
-            'description' => $plan['description'],
-            'payment_method_id' => 'pix',
+            'type' => 'online',
+            'processing_mode' => 'automatic',
+            'total_amount' => $amount,
             'external_reference' => $this->reference($payment),
-            'date_of_expiration' => $payment->expires_at->format('Y-m-d\TH:i:s.vP'),
+            'description' => $plan['description'],
             'payer' => ['email' => $user->email, 'first_name' => strtok($user->name, ' ') ?: $user->name],
+            'transactions' => ['payments' => [[
+                'amount' => $amount,
+                'payment_method' => ['id' => 'pix', 'type' => 'bank_transfer'],
+                'expiration_time' => 'PT'.config('estudio.pix_minutes').'M',
+            ]]],
         ];
-        $webhook = $this->webhookUrl();
-        if (str_starts_with($webhook, 'https://')) {
-            $payload['notification_url'] = $webhook;
-        }
 
         try {
-            $mp = $this->mp->createPayment($payload, $this->reference($payment));
+            $order = $this->mp->createOrder($payload, $this->reference($payment));
         } catch (Throwable $e) {
-            Log::error('Pix payment failed', ['payment' => $payment->id, 'error' => $e->getMessage()]);
+            Log::error('Pix order failed', ['payment' => $payment->id, 'error' => $e->getMessage()]);
             $payment->update(['status' => 'failed']);
 
             return response()->json(['message' => 'Não deu para gerar o Pix agora. Tente de novo em instantes.'], 502);
         }
 
-        $pix = $mp['point_of_interaction']['transaction_data'] ?? [];
+        $pix = $order['transactions']['payments'][0]['payment_method'] ?? [];
         $payment->update([
-            'mp_id' => (string) $mp['id'],
-            'status' => $mp['status'] ?? 'pending',
+            'mp_id' => (string) $order['id'],
+            'status' => self::status($order),
             'qr_code' => $pix['qr_code'] ?? null,
             'qr_code_base64' => $pix['qr_code_base64'] ?? null,
         ]);
@@ -98,9 +101,9 @@ class PaymentController extends Controller
 
     public function webhook(Request $request): JsonResponse
     {
-        $id = (string) ($request->input('data.id') ?? $request->query('data_id') ?? $request->query('id') ?? '');
-        $type = $request->input('type') ?? $request->query('type') ?? $request->query('topic');
-        if ($id === '' || ($type && $type !== 'payment')) {
+        $id = (string) ($request->query('data_id') ?? $request->input('data.id') ?? '');
+        $type = $request->query('type') ?? $request->input('type');
+        if ($id === '' || ($type && $type !== 'order')) {
             return response()->json(['ok' => true]);
         }
 
@@ -120,31 +123,31 @@ class PaymentController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    /** Reads the payment from Mercado Pago and adds the credits the first time it shows up approved. */
+    /** Reads the order from Mercado Pago and adds the credits the first time it shows up paid. */
     private function sync(Payment $payment): ?Payment
     {
         try {
-            $mp = $this->mp->getPayment($payment->mp_id);
+            $order = $this->mp->getOrder($payment->mp_id);
         } catch (Throwable $e) {
-            Log::warning('Could not read Pix payment', ['payment' => $payment->id, 'error' => $e->getMessage()]);
+            Log::warning('Could not read Pix order', ['payment' => $payment->id, 'error' => $e->getMessage()]);
 
             return null;
         }
 
-        if (($mp['external_reference'] ?? null) !== $this->reference($payment)) {
-            Log::warning('Pix payment reference mismatch', ['payment' => $payment->id]);
+        if (($order['external_reference'] ?? null) !== $this->reference($payment)) {
+            Log::warning('Pix order reference mismatch', ['payment' => $payment->id]);
 
             return null;
         }
 
-        $status = (string) ($mp['status'] ?? 'pending');
-        $paid = (int) round(((float) ($mp['transaction_amount'] ?? 0)) * 100);
+        $status = self::status($order);
+        $paid = (int) round(((float) ($order['total_paid_amount'] ?? 0)) * 100);
 
         return DB::transaction(function () use ($payment, $status, $paid) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->first();
             $locked->status = $status;
 
-            if ($status === 'approved' && ! $locked->credited_at && $paid === $locked->amount) {
+            if ($status === 'approved' && ! $locked->credited_at && $paid >= $locked->amount) {
                 $locked->credited_at = now();
                 if ($locked->user_id) {
                     User::whereKey($locked->user_id)->increment('credits', $locked->credits);
@@ -156,13 +159,28 @@ class PaymentController extends Controller
         });
     }
 
+    /**
+     * Our status for a Mercado Pago order: pending, approved, expired, cancelled, failed or refunded.
+     *
+     * @param  array<string, mixed>  $order
+     */
+    private static function status(array $order): string
+    {
+        $status = $order['status'] ?? '';
+        $detail = $order['status_detail'] ?? '';
+
+        return match (true) {
+            $status === 'processed' => 'approved',
+            $detail === 'expired' => 'expired',
+            $status === 'canceled' => 'cancelled',
+            $status === 'failed' => 'failed',
+            in_array($status, ['refunded', 'charged_back'], true) => 'refunded',
+            default => 'pending',
+        };
+    }
+
     private function reference(Payment $payment): string
     {
         return 'retratto-'.$payment->id;
-    }
-
-    private function webhookUrl(): string
-    {
-        return config('services.mercadopago.webhook_url') ?: url('/api/webhooks/mercadopago');
     }
 }

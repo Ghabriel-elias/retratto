@@ -6,7 +6,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-/** The two Mercado Pago calls the shop needs: create a Pix payment and read one back. */
+/** The two Mercado Pago calls the shop needs, on the Orders API: create a Pix order and read one back. */
 class MercadoPago
 {
     private const API = 'https://api.mercadopago.com';
@@ -20,9 +20,9 @@ class MercadoPago
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
-    public function createPayment(array $payload, string $idempotencyKey): array
+    public function createOrder(array $payload, string $idempotencyKey): array
     {
-        $res = $this->client()->withHeaders(['X-Idempotency-Key' => $idempotencyKey])->post('/v1/payments', $payload);
+        $res = $this->client()->withHeaders(['X-Idempotency-Key' => $idempotencyKey])->post('/v1/orders', $payload);
         if ($res->failed()) {
             throw new RuntimeException('Mercado Pago recusou o pagamento: '.$res->status().' '.$res->body());
         }
@@ -31,9 +31,9 @@ class MercadoPago
     }
 
     /** @return array<string, mixed> */
-    public function getPayment(string $id): array
+    public function getOrder(string $id): array
     {
-        $res = $this->client()->get('/v1/payments/'.rawurlencode($id));
+        $res = $this->client()->get('/v1/orders/'.rawurlencode($id));
         if ($res->failed()) {
             throw new RuntimeException('Mercado Pago não encontrou o pagamento '.$id.': '.$res->status());
         }

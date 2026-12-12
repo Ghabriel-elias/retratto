@@ -38,8 +38,6 @@ return [
     'mercadopago' => [
         'token' => env('MP_ACCESS_TOKEN'),
         'webhook_secret' => env('MP_WEBHOOK_SECRET'),
-        // Where Mercado Pago sends payment notifications; defaults to this API's own /api/webhooks/mercadopago.
-        'webhook_url' => env('MP_WEBHOOK_URL'),
     ],
 
     'gemini' => [

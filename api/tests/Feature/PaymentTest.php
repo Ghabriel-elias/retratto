@@ -20,14 +20,14 @@ class PaymentTest extends TestCase
     }
 
     // What the fake Mercado Pago answers when a payment is read back.
-    private string $mpStatus = 'pending';
+    private string $mpStatus = 'action_required';
 
     private ?float $mpAmount = null;
 
     // Http::fake keeps the first matching stub, so it is registered once and reads these properties.
     private bool $faked = false;
 
-    private function fakeMercadoPago(string $status = 'pending', ?float $amount = null): void
+    private function fakeMercadoPago(string $status = 'action_required', ?float $amount = null): void
     {
         $this->mpStatus = $status;
         $this->mpAmount = $amount;
@@ -37,16 +37,21 @@ class PaymentTest extends TestCase
         $this->faked = true;
 
         Http::fake([
-            'api.mercadopago.com/v1/payments/*' => fn () => Http::response([
-                'id' => 999,
+            'api.mercadopago.com/v1/orders/*' => fn () => Http::response([
+                'id' => 'ORD01ABC',
                 'status' => $this->mpStatus,
+                'status_detail' => $this->mpStatus === 'processed' ? 'accredited' : 'waiting_transfer',
                 'external_reference' => 'retratto-'.Payment::first()->id,
-                'transaction_amount' => $this->mpAmount ?? Payment::first()->amount / 100,
+                'total_paid_amount' => number_format($this->mpAmount ?? Payment::first()->amount / 100, 2, '.', ''),
             ]),
-            'api.mercadopago.com/v1/payments' => Http::response([
-                'id' => 999,
-                'status' => 'pending',
-                'point_of_interaction' => ['transaction_data' => ['qr_code' => '000201PIX', 'qr_code_base64' => 'iVBOR']],
+            'api.mercadopago.com/v1/orders' => Http::response([
+                'id' => 'ORD01ABC',
+                'status' => 'action_required',
+                'status_detail' => 'waiting_transfer',
+                'transactions' => ['payments' => [[
+                    'id' => 'PAY01',
+                    'payment_method' => ['id' => 'pix', 'type' => 'bank_transfer', 'qr_code' => '000201PIX', 'qr_code_base64' => 'iVBOR'],
+                ]]],
             ], 201),
         ]);
     }
@@ -79,9 +84,10 @@ class PaymentTest extends TestCase
             ->assertJsonPath('payment.status', 'pending')
             ->assertJsonPath('payment.qr_code', '000201PIX');
 
-        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.mercadopago.com/v1/payments'
-            && $r['transaction_amount'] == 15
-            && $r['payment_method_id'] === 'pix'
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.mercadopago.com/v1/orders'
+            && $r['total_amount'] === '15.00'
+            && $r['transactions']['payments'][0]['payment_method'] === ['id' => 'pix', 'type' => 'bank_transfer']
+            && $r['transactions']['payments'][0]['expiration_time'] === 'PT30M'
             && $r['payer']['email'] === $user->email
             && $r->hasHeader('X-Idempotency-Key'));
     }
@@ -111,14 +117,14 @@ class PaymentTest extends TestCase
         $this->fakeMercadoPago();
         $id = $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-5'])->json('payment.id');
 
-        $this->fakeMercadoPago('approved');
+        $this->fakeMercadoPago('processed');
         $this->actingAs($user)->getJson("/api/payments/$id")
             ->assertOk()
             ->assertJsonPath('payment.status', 'approved')
             ->assertJsonPath('user.credits', 6);
 
         // A webhook arriving afterwards must not add them again.
-        $this->postJson('/api/webhooks/mercadopago', ['type' => 'payment', 'data' => ['id' => '999']])->assertOk();
+        $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']])->assertOk();
         $this->assertSame(6, $user->fresh()->credits);
     }
 
@@ -128,10 +134,10 @@ class PaymentTest extends TestCase
         $this->fakeMercadoPago();
         $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-10']);
 
-        $this->fakeMercadoPago('approved');
+        $this->fakeMercadoPago('processed');
         $ts = '1700000000';
-        $v1 = hash_hmac('sha256', "id:999;request-id:req-1;ts:$ts;", 'secret');
-        $this->postJson('/api/webhooks/mercadopago?data.id=999&type=payment', ['type' => 'payment', 'data' => ['id' => '999']], [
+        $v1 = hash_hmac('sha256', "id:ord01abc;request-id:req-1;ts:$ts;", 'secret');
+        $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']], [
             'x-signature' => "ts=$ts,v1=$v1",
             'x-request-id' => 'req-1',
         ])->assertOk();
@@ -144,9 +150,9 @@ class PaymentTest extends TestCase
         $user = $this->verified();
         $this->fakeMercadoPago();
         $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-10']);
-        $this->fakeMercadoPago('approved');
+        $this->fakeMercadoPago('processed');
 
-        $this->postJson('/api/webhooks/mercadopago', ['type' => 'payment', 'data' => ['id' => '999']], [
+        $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']], [
             'x-signature' => 'ts=1,v1=forged',
             'x-request-id' => 'req-1',
         ])->assertUnauthorized();
@@ -160,7 +166,7 @@ class PaymentTest extends TestCase
         $this->fakeMercadoPago();
         $id = $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-10'])->json('payment.id');
 
-        $this->fakeMercadoPago('approved', 0.01);
+        $this->fakeMercadoPago('processed', 0.01);
         $this->actingAs($user)->getJson("/api/payments/$id")->assertJsonPath('user.credits', 0);
     }
 
