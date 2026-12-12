@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { logoUrl } from '../lib/examples'
 import { COMPANY_CNPJ, CONTACT_EMAIL } from '../lib/legal'
 import { useAuth } from '../lib/auth'
-import { creditsLabel } from '../lib/format'
 import { AccountMenu } from './AccountMenu'
 import { Bone } from './Skeletons'
 
@@ -59,8 +58,17 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <header className={onHome ? 'bg-brand' : 'border-b border-line bg-white'}>
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
-          <Logo light={onHome} />
-          <nav className="flex items-center gap-2 text-[15px] sm:gap-3">
+          <div className="flex items-center gap-8">
+            <Logo light={onHome} />
+            {user && (
+              <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+                <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Nova foto</NavLink>
+                <NavLink to="/fotos" light={onHome} active={pathname === '/fotos'}>Minhas fotos</NavLink>
+                <NavLink to="/creditos" light={onHome} active={pathname === '/creditos'}>Comprar créditos</NavLink>
+              </nav>
+            )}
+          </div>
+          <div className="flex items-center gap-2 text-[15px] sm:gap-3">
             {onHome && !user && (
               <span className="mr-3 hidden items-center gap-6 text-white/90 md:flex">
                 {SECTIONS.map((s) => (
@@ -70,30 +78,16 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
             {loading ? (
               <>
-                <Bone className={`h-10 w-28 rounded-full ${onHome ? 'opacity-25' : ''}`} />
                 <Bone className={`size-10 rounded-full ${onHome ? 'opacity-25' : ''}`} />
               </>
             ) : user ? (
-              <>
-                <span className="mr-2 hidden items-center gap-1 md:flex">
-                  <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Nova foto</NavLink>
-                  <NavLink to="/fotos" light={onHome} active={pathname === '/fotos'}>Minhas fotos</NavLink>
-                </span>
-                <span
-                  className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ${
-                    onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'
-                  }`}
-                >
-                  {creditsLabel(user.credits)}
-                </span>
-                <AccountMenu light={onHome} />
-              </>
+              <AccountMenu light={onHome} />
             ) : (
               <Link to="/entrar" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-ink text-white hover:bg-black'}`}>
                 Entrar
               </Link>
             )}
-          </nav>
+          </div>
         </div>
       </header>
 
@@ -115,6 +109,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <>
                 <Link to="/estudio" className="hover:text-brand">Nova foto</Link>
                 <Link to="/fotos" className="hover:text-brand">Minhas fotos</Link>
+                <Link to="/creditos" className="hover:text-brand">Comprar créditos</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
             ) : loading ? (

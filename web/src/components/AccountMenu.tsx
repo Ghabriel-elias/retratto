@@ -93,10 +93,14 @@ export function AccountMenu({ light }: { light: boolean }) {
               <p className="truncate text-sm text-muted">{user.email}</p>
             </div>
           </div>
-          <div className="mx-4 mb-3 flex items-center justify-between rounded-xl bg-[#f5f9fc] px-3 py-2.5 text-sm">
+          <Link
+            to="/creditos"
+            onClick={close}
+            className="mx-4 mb-3 flex items-center justify-between rounded-xl bg-[#f5f9fc] px-3 py-2.5 text-sm transition hover:bg-[#eaf2f8]"
+          >
             <span className="text-muted">Créditos</span>
             <span className="font-semibold">{creditsLabel(user.credits)}</span>
-          </div>
+          </Link>
 
           {confirming ? (
             <div className="rise border-t border-line p-4">
@@ -125,6 +129,7 @@ export function AccountMenu({ light }: { light: boolean }) {
               <div className="border-t border-line p-1.5">
                 <Item to="/estudio" onClick={close} icon={<IconPlus />}>Nova foto</Item>
                 <Item to="/fotos" onClick={close} icon={<IconPhotos />}>Minhas fotos</Item>
+                <Item to="/creditos" onClick={close} icon={<IconCoin />}>Comprar créditos</Item>
                 {!user.email_verified && (
                   <Item to="/estudio" onClick={close} icon={<IconMail />}>
                     Confirmar e-mail
@@ -182,6 +187,15 @@ function IconPhotos() {
       <rect x="3" y="4" width="14" height="12" rx="2" />
       <path d="M3.5 13.5l3.8-3.8 3 3 2-2 4.2 4.2" strokeLinejoin="round" />
       <circle cx="13" cy="7.8" r="1.2" />
+    </svg>
+  )
+}
+
+function IconCoin() {
+  return (
+    <svg {...icon}>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M10 6.8v6.4M12 8.2c-.4-.6-1.1-.9-2-.9-1.1 0-1.9.6-1.9 1.4 0 1.9 4 1 4 2.8 0 .8-.9 1.4-2.1 1.4-.9 0-1.7-.4-2.1-1" strokeLinecap="round" />
     </svg>
   )
 }
