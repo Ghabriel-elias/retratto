@@ -39,7 +39,7 @@ export function Home() {
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <Link to={cta} className="btn bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
-                  {user ? 'Ir para o meu estúdio' : 'Testar com 1 foto grátis'}
+                  {user ? 'Criar minhas fotos' : 'Testar com 1 foto grátis'}
                 </Link>
                 <span className="text-sm text-white/80">Sem cartão de crédito</span>
               </div>
@@ -122,7 +122,7 @@ export function Home() {
             <h2 className="display max-w-[16ch] text-[clamp(34px,4.5vw,56px)]">A sua próxima foto de perfil está a uma selfie de distância</h2>
             <p className="mt-4 max-w-md text-white/85">Crie a conta, envie uma selfie e monte o seu estilo. As 5 primeiras fotos são por nossa conta.</p>
             <Link to={cta} className="btn mt-7 bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
-              {user ? 'Abrir meu estúdio' : 'Criar conta grátis'}
+              {user ? 'Criar minhas fotos' : 'Criar conta grátis'}
             </Link>
           </div>
           <div className="relative mt-10 hidden h-64 sm:block lg:mt-0" aria-hidden="true">

@@ -76,7 +76,11 @@ export function Layout({ children }: { children: ReactNode }) {
                     to="/estudio"
                     className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-brand text-white hover:bg-brand-deep'}`}
                   >
-                    Meu estúdio
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4">
+                      <path d="M3 7.5A1.5 1.5 0 014.5 6h2l1.2-1.8h4.6L13.5 6h2A1.5 1.5 0 0117 7.5v7a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5z" strokeLinejoin="round" />
+                      <circle cx="10" cy="10.8" r="2.8" />
+                    </svg>
+                    Criar fotos
                   </Link>
                 )}
                 <Link
@@ -115,7 +119,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <FooterCol title="Sua conta">
             {user ? (
               <>
-                <Link to="/estudio" className="hover:text-brand">Meu estúdio</Link>
+                <Link to="/estudio" className="hover:text-brand">Criar fotos</Link>
                 <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
