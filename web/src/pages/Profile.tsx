@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { creditsLabel } from '../lib/format'
+import { Bone, ProfileSkeleton } from '../components/Skeletons'
 import { usePhotos } from '../lib/queries'
 
 export function Profile() {
@@ -13,7 +14,7 @@ export function Profile() {
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
 
-  if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
+  if (loading) return <ProfileSkeleton />
   if (!user) return <Navigate to="/entrar" replace />
 
   const first = user.name.trim().split(' ')[0]
@@ -66,7 +67,7 @@ export function Profile() {
 
           <Group>
             <Row label="Créditos" value={creditsLabel(user.credits)} />
-            <Row label="Minhas fotos" value={count === undefined ? '…' : count === 0 ? 'Nenhuma' : `${count} ${count === 1 ? 'foto' : 'fotos'}`} to="/fotos" />
+            <Row label="Minhas fotos" value={count === undefined ? <Bone className="h-4 w-14" /> : count === 0 ? 'Nenhuma' : `${count} ${count === 1 ? 'foto' : 'fotos'}`} to="/fotos" />
             <Row label="Nova foto" value="Montar e gerar" to="/estudio" />
             <Row label="E-mail" value={user.email_verified ? 'Confirmado' : 'Não confirmado'} to={user.email_verified ? undefined : '/estudio'} />
           </Group>
@@ -108,7 +109,7 @@ function Group({ children }: { children: ReactNode }) {
   return <div className="mt-6 divide-y divide-line overflow-hidden rounded-2xl bg-white ring-1 ring-line">{children}</div>
 }
 
-function Row({ label, value, to }: { label: string; value: string; to?: string }) {
+function Row({ label, value, to }: { label: string; value: ReactNode; to?: string }) {
   const inner = (
     <>
       <span className="font-medium">{label}</span>

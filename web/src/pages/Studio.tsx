@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { RevealDialog, type Reveal } from '../components/PhotoViews'
+import { OccasionGridSkeleton, StudioSkeleton } from '../components/Skeletons'
 import { api, type Catalog, type Choice, type Occasion, type Photo, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
@@ -52,7 +53,7 @@ export function Studio() {
     setReveal((cur) => (cur?.phase === 'working' ? cur : null))
   }, [])
 
-  if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
+  if (loading) return <StudioSkeleton />
   if (!user) return <Navigate to="/entrar" replace />
 
   const max = catalog?.max_per_order ?? 3
@@ -231,6 +232,7 @@ export function Studio() {
             title="Monte suas fotos"
             hint={`Toque numa ocasião para escolher (e de novo para desmarcar). Depois ajuste fundo, roupa e expressão${combinations ? `: são ${combinations} combinações` : ''}. Até ${max} fotos por pedido.`}
           >
+            {!catalog && <OccasionGridSkeleton />}
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
               {catalog?.occasions.map((o) => {
                 const count = totalOf(items.filter((it) => it.occasion === o.id))

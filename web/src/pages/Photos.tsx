@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
 import { PhotoCard } from '../components/PhotoViews'
+import { PhotoGridSkeleton, PhotosPageSkeleton } from '../components/Skeletons'
 import { useAuth } from '../lib/auth'
 import { useDeletePhoto, usePhotos, useStyles } from '../lib/queries'
 
@@ -9,7 +10,7 @@ export function Photos() {
   const { data: catalog } = useStyles(Boolean(user))
   const deletePhoto = useDeletePhoto()
 
-  if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
+  if (loading) return <PhotosPageSkeleton />
   if (!user) return <Navigate to="/entrar" replace />
 
   const list = photos.data ?? []
@@ -30,13 +31,7 @@ export function Photos() {
         </div>
 
         {photos.isPending ? (
-          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="print">
-                <div className="developing" />
-              </div>
-            ))}
-          </div>
+          <PhotoGridSkeleton />
         ) : photos.isError ? (
           <p className="mt-8 rounded-2xl bg-white p-6 text-muted ring-1 ring-line">
             Não deu para carregar suas fotos agora.{' '}

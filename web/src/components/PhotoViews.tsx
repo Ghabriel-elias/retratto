@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Photo } from '../lib/api'
 import { expiresLabel } from '../lib/format'
+import { Bone } from './Skeletons'
 import { usePhotoImage } from '../lib/queries'
 
 // "Advocacia · Escritório · Terno" → occasion on top, the rest underneath.
@@ -42,7 +43,7 @@ export function PhotoCard({ photo, label, onDelete }: { photo: Photo; label: str
 
   return (
     <figure>
-      <div className="print">{src ? <img src={src} alt={label} className="develop" /> : <div className="developing" />}</div>
+      <div className="print">{src ? <img src={src} alt={label} className="develop" /> : <Bone className="aspect-[3/4] rounded-none" />}</div>
       <figcaption className="mt-3">
         <b className="block truncate font-semibold" title={label}>
           {title}

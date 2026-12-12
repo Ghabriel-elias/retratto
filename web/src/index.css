@@ -303,3 +303,23 @@ label:has(> input[type="checkbox"]) {
 @media (prefers-reduced-motion: reduce) {
   .developing::after, .emerge, .backdrop-in { animation: none; }
 }
+
+/* Loading placeholders in the shape of what is coming, with a soft light passing over them. */
+/* In a layer so rounded-* utilities on each placeholder win over the default radius. */
+@layer components {
+  .skeleton {
+    border-radius: 10px;
+    background: linear-gradient(90deg, #e4edf4 25%, #f2f7fa 45%, #e4edf4 65%);
+    background-size: 300% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

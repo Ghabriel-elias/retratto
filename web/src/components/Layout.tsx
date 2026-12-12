@@ -4,6 +4,7 @@ import { logoUrl } from '../lib/examples'
 import { COMPANY_CNPJ, CONTACT_EMAIL } from '../lib/legal'
 import { useAuth } from '../lib/auth'
 import { creditsLabel } from '../lib/format'
+import { Bone } from './Skeletons'
 
 const SECTIONS = [
   { id: 'como-funciona', label: 'Como funciona' },
@@ -41,7 +42,7 @@ function SectionLink({ id, className, children }: { id: string; className?: stri
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth()
+  const { user, loading, signOut } = useAuth()
   const { pathname } = useLocation()
   const onHome = pathname === '/'
 
@@ -66,7 +67,12 @@ export function Layout({ children }: { children: ReactNode }) {
                 ))}
               </span>
             )}
-            {user ? (
+            {loading ? (
+              <>
+                <Bone className={`h-10 w-28 rounded-full ${onHome ? 'opacity-25' : ''}`} />
+                <Bone className={`size-10 rounded-full ${onHome ? 'opacity-25' : ''}`} />
+              </>
+            ) : user ? (
               <>
                 <span className="mr-2 hidden items-center gap-1 md:flex">
                   <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Nova foto</NavLink>
@@ -119,6 +125,11 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Link to="/fotos" className="hover:text-brand">Minhas fotos</Link>
                 <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
+              </>
+            ) : loading ? (
+              <>
+                <Bone className="h-4 w-24" />
+                <Bone className="h-4 w-16" />
               </>
             ) : (
               <>
