@@ -1,3 +1,7 @@
+export function brl(cents: number) {
+  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 export function creditsLabel(n: number) {
   if (n <= 0) return 'Sem créditos'
   return `${n} ${n === 1 ? 'crédito' : 'créditos'}`

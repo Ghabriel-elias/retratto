@@ -8,7 +8,6 @@ $identity = 'Use the person in the reference photos. Keep the face exactly the s
 
 return [
 
-    // Free photos every new account gets (there is no payment yet).
     // Photos a new account gets once its e-mail is confirmed, and how long one IP stays used up after a free photo.
     'free_credits' => (int) env('FREE_CREDITS', 1),
     'free_ip_days' => (int) env('FREE_IP_DAYS', 30),
@@ -25,6 +24,15 @@ return [
 
     // Most photos one order can ask for (each photo is one credit).
     'max_per_order' => 3,
+
+    // Credits sold by Pix (Mercado Pago). One credit is one finished photo. Prices in cents (BRL).
+    'packages' => [
+        'pack-5' => ['name' => '5 fotos', 'credits' => 5, 'price' => 1000],
+        'pack-10' => ['name' => '10 fotos', 'credits' => 10, 'price' => 1500],
+    ],
+
+    // Minutes a Pix code stays payable.
+    'pix_minutes' => 30,
 
     // A photo is an occasion combined with a background, an outfit and an expression. Each occasion lists the
     // options that make sense for it; the first of each list is its default. The prompt is built from the parts.

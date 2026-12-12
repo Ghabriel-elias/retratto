@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/styles', [PhotoController::class, 'styles']);
+Route::get('/plans', [PaymentController::class, 'plans']);
+Route::post('/webhooks/mercadopago', [PaymentController::class, 'webhook'])->middleware('throttle:120,1');
 
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
@@ -23,4 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/photos', [PhotoController::class, 'store'])->middleware('throttle:5,1');
     Route::get('/photos/{photo}/image', [PhotoController::class, 'image']);
     Route::delete('/photos/{photo}', [PhotoController::class, 'destroy']);
+
+    Route::post('/payments', [PaymentController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->middleware('throttle:60,1');
 });

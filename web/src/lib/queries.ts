@@ -8,9 +8,14 @@ export const queryClient = new QueryClient({
 })
 
 const keys = {
+  plans: ['plans'] as const,
   styles: ['styles'] as const,
   photos: ['photos'] as const,
   image: (id: number) => ['photo-image', id] as const,
+}
+
+export function usePlans() {
+  return useQuery({ queryKey: keys.plans, queryFn: api.plans, staleTime: 5 * 60_000 })
 }
 
 // The style catalog only changes with a deploy.

@@ -21,6 +21,18 @@ type Names = Record<string, { name: string }>
 export type Catalog = { max_per_order: number; occasions: Occasion[]; backgrounds: Names; outfits: Names; expressions: Names }
 export type Choice = { occasion: string; background: string; outfit: string; expression: string }
 export type Photo = { id: number; style: string; label: string; created_at: string; expires_at: string }
+export type Package = { id: string; name: string; credits: number; price: number }
+export type Plans = { packages: Package[]; available: boolean }
+export type Payment = {
+  id: number
+  package: string
+  credits: number
+  amount: number
+  status: 'pending' | 'approved' | 'expired' | 'rejected' | 'cancelled' | 'failed' | string
+  qr_code: string | null
+  qr_code_base64: string | null
+  expires_at: string | null
+}
 
 export class ApiError extends Error {
   status: number
@@ -84,6 +96,9 @@ export const api = {
     return request<{ photos: Photo[]; failed: string[]; user: User }>('/photos', { method: 'POST', body: form })
   },
   deletePhoto: (id: number) => request(`/photos/${id}`, { method: 'DELETE' }),
+  plans: () => request<Plans>('/plans'),
+  buy: (pkg: string) => request<{ payment: Payment }>('/payments', { method: 'POST', body: JSON.stringify({ package: pkg }) }),
+  payment: (id: number) => request<{ payment: Payment; user: User }>(`/payments/${id}`),
   photoBlob: async (id: number) => {
     const res = await fetch(`${API_URL}/api/photos/${id}/image`, {
       headers: { Authorization: `Bearer ${tokenStore.get()}` },

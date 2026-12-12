@@ -15,6 +15,14 @@ export function Terms() {
         </p>
       </Section>
 
+      <Section title="Compra de créditos">
+        <ul>
+          <li>Créditos são vendidos em pacotes, com preço mostrado na página de compra antes do pagamento. O pagamento é feito por Pix, processado pelo Mercado Pago.</li>
+          <li>Os créditos entram na conta assim que o Pix é confirmado e não vencem enquanto a conta existir.</li>
+          <li>Você pode desistir da compra em até 7 dias (art. 49 do Código de Defesa do Consumidor). Devolvemos o valor dos créditos ainda não usados: escreva para o nosso e-mail de contato.</li>
+        </ul>
+      </Section>
+
       <Section title="Quem pode usar">
         <p>Você precisa ter 18 anos ou mais e informar dados verdadeiros. A conta é pessoal: você é responsável pelo que for feito com ela.</p>
       </Section>
@@ -63,7 +71,7 @@ export function Terms() {
       </Section>
 
       <Section title="Encerrar a conta">
-        <p>Você pode excluir a conta a qualquer momento, no menu da sua conta. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos.</p>
+        <p>Você pode excluir a conta a qualquer momento, no menu da sua conta. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos (salvo o direito de desistência de 7 dias descrito acima).</p>
       </Section>
 
       <Section title="Mudanças e contato">

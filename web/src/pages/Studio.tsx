@@ -390,6 +390,11 @@ export function Studio() {
                   : 'Você está sem créditos.'
                 : missing || `Usa ${total} ${total === 1 ? 'crédito' : 'créditos'}.`}
             </span>
+            {notEnough && (
+              <Link to="/creditos" className="text-xs font-semibold text-brand hover:underline">
+                Comprar créditos
+              </Link>
+            )}
           </div>
         </div>
 

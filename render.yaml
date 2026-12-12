@@ -55,5 +55,9 @@ services:
         value: contato.retratto@gmail.com
       - key: MAIL_FROM_NAME
         value: Retratto
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
       - key: DAILY_GENERATION_LIMIT
         value: "30"

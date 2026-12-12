@@ -23,6 +23,7 @@ export function Privacy() {
           <li><b>Selfies:</b> as fotos que você envia para gerar os retratos.</li>
           <li><b>Fotos geradas:</b> os retratos criados a partir das suas selfies.</li>
           <li><b>Uso do serviço:</b> saldo de créditos, data das fotos geradas e registros técnicos de acesso (como endereço IP e horário), mantidos pela hospedagem para segurança e funcionamento.</li>
+          <li><b>Compras:</b> pacote, valor, data e situação de cada pagamento por Pix. Os dados do pagamento em si (banco, nome e CPF de quem pagou) ficam com o Mercado Pago, não com a gente.</li>
           <li><b>Controle da foto grátis:</b> uma versão cifrada (hash) do seu e-mail, do endereço IP e de um identificador aleatório que o site guarda no seu navegador. Não guardamos o e-mail nem o IP em si nesse registro. Ele serve só para dar uma foto grátis por pessoa.</li>
         </ul>
         <p>Suas selfies e fotos contêm o seu rosto. A LGPD pode considerar esse tipo de dado como sensível, por isso só usamos as selfies com a sua autorização expressa, dada no momento de gerar as fotos.</p>
@@ -43,6 +44,7 @@ export function Privacy() {
           <li><b>Google (API Gemini):</b> recebe as selfies e devolve os retratos gerados. Usamos a modalidade paga da API, na qual o Google informa que não usa o conteúdo enviado para treinar seus modelos; ele pode manter os dados por tempo limitado apenas para detectar abuso.</li>
           <li><b>Google (login):</b> se você escolher entrar com o Google.</li>
           <li><b>Google (Gmail):</b> envia o código de confirmação para o seu e-mail.</li>
+          <li><b>Mercado Pago:</b> processa os pagamentos por Pix. Recebe seu nome, seu e-mail e o valor da compra.</li>
           <li><b>Render:</b> hospeda o servidor do Retratto.</li>
           <li><b>Supabase:</b> hospeda o banco de dados com sua conta e as fotos geradas.</li>
           <li><b>GitHub Pages:</b> hospeda as páginas do site.</li>
@@ -59,6 +61,7 @@ export function Privacy() {
           <li><b>Selfies:</b> não são gravadas. Ficam só na memória do servidor durante a geração e são descartadas assim que ela termina.</li>
           <li><b>Fotos geradas:</b> ficam disponíveis por 72 horas e depois são apagadas automaticamente. Você pode apagar cada uma antes disso.</li>
           <li><b>Conta:</b> enquanto ela existir. Ao excluir a conta, ela e todas as fotos são apagadas na hora.</li>
+          <li><b>Compras:</b> por 5 anos, mesmo depois que a conta é excluída, porque a lei exige guardar os registros de venda (cumprimento de obrigação legal, art. 7º, II). Depois da exclusão, o registro não fica mais ligado a você.</li>
           <li><b>Controle da foto grátis:</b> fica guardado mesmo depois que a conta é excluída, para que a mesma pessoa não receba outra foto grátis. Ele não contém seu e-mail nem seu IP, só a versão cifrada deles.</li>
           <li><b>Registros técnicos de acesso:</b> pelo prazo de retenção da hospedagem e, quando a lei exigir, por até 6 meses (Marco Civil da Internet, art. 15).</li>
         </ul>
