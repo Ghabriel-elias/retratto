@@ -98,7 +98,7 @@ export function Login() {
           <span className="lg:hidden">
             <Logo />
           </span>
-          <Link to="/" className="text-sm font-medium text-muted hover:text-red">
+          <Link to="/" className="text-sm font-medium text-muted hover:text-brand">
             ← Voltar ao início
           </Link>
         </div>
@@ -107,7 +107,7 @@ export function Login() {
           <div ref={boxRef} className="w-full max-w-sm" style={{ minHeight: mode === 'entrar' ? boxHeight : undefined }}>
             <MiniBooth />
             <div className="h-7 lg:hidden" />
-            <div className="relative grid grid-cols-2 rounded-full bg-[#f6eeee] p-1 text-sm font-semibold" role="tablist">
+            <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
               <span
                 aria-hidden
                 className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
@@ -200,8 +200,8 @@ export function Login() {
                   </div>
                   {creating && <span className="mt-1 block text-sm text-muted">Mínimo de 8 caracteres.</span>}
                 </div>
-                {error && <p className="rounded-xl bg-pink px-4 py-3 text-sm font-medium text-red-deep">{error}</p>}
-                <button disabled={busy} className="btn w-full bg-red text-white hover:bg-red-deep disabled:opacity-60">
+                {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
+                <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
                   {busy ? 'Aguarde…' : creating ? 'Criar conta grátis' : 'Entrar'}
                 </button>
               </form>
@@ -209,11 +209,11 @@ export function Login() {
               {creating && (
                 <p className="mt-4 text-center text-xs text-muted">
                   Ao criar a conta, você concorda com os{' '}
-                  <Link to="/termos" className="underline hover:text-red">
+                  <Link to="/termos" className="underline hover:text-brand">
                     termos de uso
                   </Link>{' '}
                   e a{' '}
-                  <Link to="/privacidade" className="underline hover:text-red">
+                  <Link to="/privacidade" className="underline hover:text-brand">
                     política de privacidade
                   </Link>
                   .
@@ -291,11 +291,11 @@ function PrintStack({ n }: { n: number }) {
 function MiniBooth() {
   const n = useShot()
   return (
-    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-red py-4 pl-5 text-white lg:hidden">
+    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-brand py-4 pl-5 text-white lg:hidden">
       <div className="flex-1">
         <p className="display text-[30px]">Sua primeira foto é grátis</p>
         <p key={n} className="rise mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
-          <span className="text-red">✓</span> {OCCASION_NAMES[shot(n)[1]]}
+          <span className="text-brand">✓</span> {OCCASION_NAMES[shot(n)[1]]}
         </p>
       </div>
       <div className="relative h-full w-[130px] shrink-0">
@@ -313,7 +313,7 @@ function Booth() {
   const [who, style] = shot(n)
 
   return (
-    <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-red text-white lg:flex">
+    <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-brand text-white lg:flex">
       <div className="px-12 pt-8">
         <Logo light />
         <h2 className="display mt-14 max-w-[13ch] text-[60px]">Sua primeira foto é grátis</h2>
@@ -330,7 +330,7 @@ function Booth() {
           className="rise absolute right-10 bottom-0 z-40 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg"
           style={{ animationDelay: '0.5s' }}
         >
-          <span className="grid size-5 place-items-center rounded-full bg-red text-[11px] text-white">✓</span>
+          <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] text-white">✓</span>
           {OCCASION_NAMES[style]}
         </div>
 

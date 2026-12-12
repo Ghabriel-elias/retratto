@@ -26,7 +26,7 @@ export function HowItWorks() {
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <div>
-      <span className="inline-block rounded-full bg-pink px-3 py-1 text-xs font-bold tracking-wider text-red-deep uppercase">Passo {n}</span>
+      <span className="inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-bold tracking-wider text-brand-deep uppercase">Passo {n}</span>
       <h3 className="mt-3 text-xl font-semibold">{title}</h3>
       <div className="mt-5">{children}</div>
     </div>
@@ -70,14 +70,14 @@ function Clip({ frames, children }: { frames: Frame[]; children: (frame: number)
   const clicking = frames[shown].click
 
   return (
-    <div ref={box} aria-hidden="true" className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-28px_rgb(60_0_0/0.55)] ring-1 ring-line">
+    <div ref={box} aria-hidden="true" className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-28px_rgb(3_30_50/0.55)] ring-1 ring-line">
       <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
-        <span className="size-2 rounded-full bg-red" />
+        <span className="size-2 rounded-full bg-brand" />
         <span className="size-2 rounded-full bg-sun" />
         <span className="size-2 rounded-full bg-line" />
         <span className="ml-2 text-[11px] text-muted">retratto · meu estúdio</span>
       </div>
-      <div ref={stage} className="relative aspect-[4/3] bg-[#fbf7f6] p-[5%]">
+      <div ref={stage} className="relative aspect-[4/3] bg-[#f5f9fc] p-[5%]">
         {children(shown)}
         <span data-t="rest" className="absolute right-[14%] bottom-[12%] size-px" />
         {cursor && !still && (
@@ -85,9 +85,9 @@ function Clip({ frames, children }: { frames: Frame[]; children: (frame: number)
             className="pointer-events-none absolute z-20 transition-[left,top] duration-[600ms] ease-in-out"
             style={{ left: cursor.x, top: cursor.y }}
           >
-            {clicking && <span key={shown} className="tap absolute -top-4 -left-4 size-8 rounded-full bg-red/40" />}
+            {clicking && <span key={shown} className="tap absolute -top-4 -left-4 size-8 rounded-full bg-brand/40" />}
             <svg viewBox="0 0 22 24" className={`relative -mt-0.5 -ml-1 w-5 transition-transform drop-shadow ${clicking ? 'scale-90' : ''}`}>
-              <path d="M4 2v17l4.5-4.5 3 6.5 2.6-1.1-3-6.4H17z" fill="#1c1515" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M4 2v17l4.5-4.5 3 6.5 2.6-1.1-3-6.4H17z" fill="#0f1b26" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
             </svg>
           </span>
         )}
@@ -124,9 +124,9 @@ function UploadScene({ f }: { f: number }) {
               <img src={exampleSelfie('ana')} alt="" />
             </div>
             <span className="absolute inset-x-1 bottom-1.5 h-1 overflow-hidden rounded-full bg-white/70">
-              <span className="fill block h-full bg-red" />
+              <span className="fill block h-full bg-brand" />
             </span>
-            {f >= 4 && <span className="develop absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-red text-xs font-bold text-white">✓</span>}
+            {f >= 4 && <span className="develop absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-brand text-xs font-bold text-white">✓</span>}
           </div>
         ) : (
           <AddTile t="add" pressed={f === 2} />
@@ -145,8 +145,8 @@ function AddTile({ t, pressed }: { t?: string; pressed?: boolean }) {
   return (
     <span
       data-t={t}
-      className={`grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed text-center text-[11px] font-medium text-red transition ${
-        pressed ? 'scale-95 border-red bg-pink' : 'border-red/35 bg-white'
+      className={`grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed text-center text-[11px] font-medium text-brand transition ${
+        pressed ? 'scale-95 border-brand bg-brand-soft' : 'border-brand/35 bg-white'
       }`}
     >
       <span>
@@ -179,15 +179,15 @@ function PickScene({ f }: { f: number }) {
     <Panel title="2 · Monte suas fotos">
       <div className="mt-2 grid w-[84%] grid-cols-6 gap-1">
         {[...STYLE_ORDER, 'saude'].map((s, i) => (
-          <span key={s} data-t={`s${i}`} className={`rounded-md p-0.5 transition duration-300 ${i === 0 && added ? 'bg-red' : 'bg-white ring-1 ring-line'}`}>
+          <span key={s} data-t={`s${i}`} className={`rounded-md p-0.5 transition duration-300 ${i === 0 && added ? 'bg-brand' : 'bg-white ring-1 ring-line'}`}>
             <img src={examplePhoto('ana', s)} alt="" className="aspect-[3/4] w-full rounded object-cover" />
           </span>
         ))}
       </div>
       {added ? (
-        <div className="develop mt-2 rounded-lg bg-[#fbf7f6] p-1.5 ring-1 ring-line">
+        <div className="develop mt-2 rounded-lg bg-[#f5f9fc] p-1.5 ring-1 ring-line">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold">
-            <span className="grid size-4 place-items-center rounded-full bg-red text-[9px] text-white">1</span>
+            <span className="grid size-4 place-items-center rounded-full bg-brand text-[9px] text-white">1</span>
             LinkedIn
           </p>
           <div className="mt-1 grid grid-cols-2 gap-1.5">
@@ -202,7 +202,7 @@ function PickScene({ f }: { f: number }) {
         <span className="truncate text-[11px] text-muted">{added ? `LinkedIn · ${background} · ${outfit}` : 'Nenhuma foto'}</span>
         <span
           data-t="go"
-          className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white transition ${added ? 'bg-red' : 'bg-red/40'} ${f === 8 ? 'scale-95' : ''}`}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white transition ${added ? 'bg-brand' : 'bg-brand/40'} ${f === 8 ? 'scale-95' : ''}`}
         >
           {f >= 9 ? 'Revelando…' : added ? 'Gerar 1 foto' : 'Gerar fotos'}
         </span>
@@ -213,7 +213,7 @@ function PickScene({ f }: { f: number }) {
 
 function Choice({ t, label, value, pressed }: { t: string; label: string; value: string; pressed: boolean }) {
   return (
-    <span data-t={t} className={`block rounded-md bg-white px-1.5 py-1 ring-1 transition ${pressed ? 'ring-red' : 'ring-line'}`}>
+    <span data-t={t} className={`block rounded-md bg-white px-1.5 py-1 ring-1 transition ${pressed ? 'ring-brand' : 'ring-line'}`}>
       <span className="block text-[9px] text-muted">{label}</span>
       <span key={value} className="develop flex items-center justify-between text-[11px] font-semibold">
         {value} <span className="text-muted">▾</span>
@@ -245,14 +245,14 @@ function DownloadScene({ f }: { f: number }) {
                 {ready ? (
                   <img src={examplePhoto('ana', s)} alt="" className="develop" />
                 ) : (
-                  <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-pink to-red/30" />
+                  <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-brand-soft to-brand/30" />
                 )}
               </div>
               <div className="mt-1.5 flex h-5 justify-center">
                 {ready && (
                   <span
                     data-t={i === 0 ? 'get' : undefined}
-                    className={`rounded-full bg-red px-2.5 py-0.5 text-[10px] font-semibold text-white transition ${i === 0 && f === 5 ? 'scale-90 bg-red-deep' : ''}`}
+                    className={`rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-semibold text-white transition ${i === 0 && f === 5 ? 'scale-90 bg-brand-deep' : ''}`}
                   >
                     Baixar
                   </span>

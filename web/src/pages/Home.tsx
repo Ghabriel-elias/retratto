@@ -29,7 +29,7 @@ export function Home() {
 
   return (
     <>
-      <section className="bg-red pb-14 text-white sm:pb-20">
+      <section className="bg-brand pb-14 text-white sm:pb-20">
         <div className="wrap pt-8 sm:pt-12">
           <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div>
@@ -38,7 +38,7 @@ export function Home() {
                 Envie uma selfie do celular e receba fotos para LinkedIn, currículo, 3x4 e formatura em segundos.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
-                <Link to={cta} className="btn bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-red-deep)] hover:bg-pink">
+                <Link to={cta} className="btn bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
                   {user ? 'Ir para o meu estúdio' : 'Testar com 1 foto grátis'}
                 </Link>
                 <span className="text-sm text-white/80">Sem cartão de crédito</span>
@@ -67,7 +67,7 @@ export function Home() {
                 aria-pressed={person === p.id}
                 className={`min-h-10 rounded-full px-5 font-semibold transition ${
                   person === p.id
-                    ? 'bg-white text-red-deep shadow-[0_3px_0_var(--color-red-deep)]'
+                    ? 'bg-white text-brand-deep shadow-[0_3px_0_var(--color-brand-deep)]'
                     : 'bg-white/15 text-white ring-1 ring-white/40 hover:-translate-y-0.5 hover:bg-white/30 hover:ring-2 hover:ring-white'
                 }`}
               >
@@ -101,11 +101,11 @@ export function Home() {
         <div className="mt-8 border-b-2 border-ink">
           {FAQ.map(([q, a], i) => (
             <details key={q} name="faq" open={i === 0} className="faq group border-t-2 border-ink">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold transition-colors hover:text-red [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
                 {q}
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-pink text-xl leading-none text-red-deep transition-transform duration-200 group-open:rotate-45"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xl leading-none text-brand-deep transition-transform duration-200 group-open:rotate-45"
                 >
                   +
                 </span>
@@ -117,11 +117,11 @@ export function Home() {
       </section>
 
       <section className="wrap pb-16 sm:pb-24">
-        <div className="relative overflow-hidden rounded-[28px] bg-red px-6 py-10 text-white sm:px-12 sm:py-14 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center lg:gap-10">
+        <div className="relative overflow-hidden rounded-[28px] bg-brand px-6 py-10 text-white sm:px-12 sm:py-14 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center lg:gap-10">
           <div>
             <h2 className="display max-w-[16ch] text-[clamp(34px,4.5vw,56px)]">A sua próxima foto de perfil está a uma selfie de distância</h2>
             <p className="mt-4 max-w-md text-white/85">Crie a conta, envie uma selfie e monte o seu estilo. As 5 primeiras fotos são por nossa conta.</p>
-            <Link to={cta} className="btn mt-7 bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-red-deep)] hover:bg-pink">
+            <Link to={cta} className="btn mt-7 bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
               {user ? 'Abrir meu estúdio' : 'Criar conta grátis'}
             </Link>
           </div>
@@ -148,7 +148,7 @@ function BoothStrip({ person }: { person: ExamplePerson }) {
       <svg viewBox="0 0 40 24" className="hidden w-10 text-white lg:block" aria-hidden="true">
         <path d="M2 12h32m-9-9 9 9-9 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <div className="contents lg:col-span-1 lg:grid lg:grid-cols-5 lg:gap-0 lg:bg-white lg:p-2.5 lg:shadow-[0_18px_40px_-20px_rgb(60_0_0/0.6)]">
+      <div className="contents lg:col-span-1 lg:grid lg:grid-cols-5 lg:gap-0 lg:bg-white lg:p-2.5 lg:shadow-[0_18px_40px_-20px_rgb(3_30_50/0.6)]">
         {STYLE_ORDER.map((s, i) => (
           <figure key={s} className="relative lg:px-1">
             <div className="print lg:p-0 lg:shadow-none">

@@ -16,7 +16,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   return (
     <section className="border-t border-line py-7">
       <h2 className="text-xl font-semibold">{title}</h2>
-      <div className="mt-3 space-y-3 text-[#3d3333]">{children}</div>
+      <div className="mt-3 space-y-3 text-[#2e3a45]">{children}</div>
     </section>
   )
 }

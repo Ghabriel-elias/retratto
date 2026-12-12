@@ -55,7 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className={onHome ? 'bg-red' : 'border-b border-line bg-white'}>
+      <header className={onHome ? 'bg-brand' : 'border-b border-line bg-white'}>
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
           <Logo light={onHome} />
           <nav className="flex items-center gap-1 text-[15px] sm:gap-5">
@@ -68,10 +68,10 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
             {user ? (
               <>
-                <span className={`hidden rounded-full px-3 py-1 text-sm font-semibold sm:inline ${onHome ? 'bg-white/15 text-white' : 'bg-pink text-red-deep'}`}>
+                <span className={`hidden rounded-full px-3 py-1 text-sm font-semibold sm:inline ${onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'}`}>
                   {user.credits} {user.credits === 1 ? 'crédito' : 'créditos'}
                 </span>
-                <Link to="/estudio" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-pink' : 'bg-red text-white hover:bg-red-deep'}`}>
+                <Link to="/estudio" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-brand text-white hover:bg-brand-deep'}`}>
                   Meu estúdio
                 </Link>
                 <button onClick={signOut} className={`px-2 text-sm ${onHome ? 'text-white/80 hover:text-white' : 'text-muted hover:text-ink'}`}>
@@ -79,7 +79,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 </button>
               </>
             ) : (
-              <Link to="/entrar" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-pink' : 'bg-ink text-white hover:bg-black'}`}>
+              <Link to="/entrar" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-ink text-white hover:bg-black'}`}>
                 Entrar
               </Link>
             )}
@@ -89,7 +89,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-line bg-[#fbf7f6]">
+      <footer className="border-t border-line bg-[#f5f9fc]">
         <div className="wrap grid grid-cols-2 gap-x-6 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
           <div className="col-span-2 lg:col-span-1">
             <Logo />
@@ -97,31 +97,31 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
           <FooterCol title="Site">
             {SECTIONS.map((s) => (
-              <SectionLink key={s.id} id={s.id} className="hover:text-red">{s.label}</SectionLink>
+              <SectionLink key={s.id} id={s.id} className="hover:text-brand">{s.label}</SectionLink>
             ))}
           </FooterCol>
           <FooterCol title="Sua conta">
             {user ? (
               <>
-                <Link to="/estudio" className="hover:text-red">Meu estúdio</Link>
-                <button onClick={signOut} className="text-left hover:text-red">Sair</button>
+                <Link to="/estudio" className="hover:text-brand">Meu estúdio</Link>
+                <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
             ) : (
               <>
-                <Link to="/entrar" className="hover:text-red">Criar conta grátis</Link>
-                <Link to="/entrar" className="hover:text-red">Entrar</Link>
+                <Link to="/entrar" className="hover:text-brand">Criar conta grátis</Link>
+                <Link to="/entrar" className="hover:text-brand">Entrar</Link>
               </>
             )}
           </FooterCol>
           {/* No heading: on wide screens the padding lines these links up with the other columns' links. */}
           <div className="col-span-2 flex flex-col gap-2 text-sm text-muted lg:col-span-1 lg:pt-8">
-            <Link to="/privacidade" className="hover:text-red">Política de privacidade</Link>
-            <Link to="/termos" className="hover:text-red">Termos de uso</Link>
+            <Link to="/privacidade" className="hover:text-brand">Política de privacidade</Link>
+            <Link to="/termos" className="hover:text-brand">Termos de uso</Link>
           </div>
         </div>
         <div className="border-t border-line">
           <div className="wrap flex flex-col gap-1 py-5 text-xs text-muted sm:flex-row sm:justify-between">
-            <span>© 2026 Retratto · CNPJ {COMPANY_CNPJ} · <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-red">{CONTACT_EMAIL}</a></span>
+            <span>© 2026 Retratto · CNPJ {COMPANY_CNPJ} · <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">{CONTACT_EMAIL}</a></span>
             <span>As pessoas dos exemplos são fictícias, criadas por IA.</span>
           </div>
         </div>

@@ -1,21 +1,21 @@
 /* VOICE   occasion: a friendly product page that should feel like a real photo studio, not a template
    IDEA    the photo booth: you walk in with a phone selfie and walk out with a strip of finished portraits
    PICTURE a selfie pinned beside a white photo-booth strip of five portraits, switchable between two people
-   COLOUR  booth red from the logo as the big field, white paper, warm ink, blush pink support, one sun-yellow sticker
+   COLOUR  sky blue from the logo as the big field, white paper, cool ink, pale sky support, one sun-yellow sticker
    TYPE    Archivo condensed 800 for signage-like titles + Inter for text
-   LAYOUT  laptop: red band with title across the top and the strip full width beneath; phone: title, selfie, 3x2 grid */
+   LAYOUT  laptop: blue band with title across the top and the strip full width beneath; phone: title, selfie, 3x2 grid */
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Archivo", "Arial Narrow", "Segoe UI", sans-serif;
-  --color-red: #d92d36;
-  --color-red-deep: #b51f28;
-  --color-pink: #ffe4e3;
-  --color-ink: #1c1515;
-  --color-muted: #6e5f5f;
-  --color-line: #ecdcdc;
-  --color-sun: #ffd23f;
+  --color-brand: #0369a1;
+  --color-brand-deep: #075985;
+  --color-brand-soft: #e3f1fa;
+  --color-ink: #0f1b26;
+  --color-muted: #566573;
+  --color-line: #d9e6ef;
+  --color-sun: #facc15;
   --color-paper: #ffffff;
 }
 
@@ -59,7 +59,7 @@ img {
 .print {
   background: #fff;
   padding: 8px 8px 10px;
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 10px 24px -14px rgb(60 0 0 / 0.45);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 10px 24px -14px rgb(3 30 50 / 0.45);
 }
 
 .print img {
@@ -102,7 +102,7 @@ img {
 }
 
 .field:focus {
-  border-color: var(--color-red);
+  border-color: var(--color-brand);
   outline: none;
 }
 
@@ -128,7 +128,7 @@ label:has(> input[type="checkbox"]) {
 
 .btn:not(:disabled):hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -10px rgb(60 0 0 / 0.55);
+  box-shadow: 0 8px 18px -10px rgb(3 30 50 / 0.55);
 }
 
 .legal ul {
@@ -139,7 +139,7 @@ label:has(> input[type="checkbox"]) {
 }
 
 .legal a {
-  color: var(--color-red);
+  color: var(--color-brand);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;

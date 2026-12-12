@@ -156,14 +156,14 @@ export function Studio() {
   }
 
   return (
-    <div className="bg-[#fbf7f6]">
+    <div className="bg-[#f5f9fc]">
       <div className="wrap py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="display text-[clamp(36px,5vw,52px)]">Olá, {user.name.split(' ')[0]}</h1>
             <p className="mt-1 text-muted">Monte o pedido abaixo. Cada item vira uma foto.</p>
           </div>
-          <div className="rounded-2xl bg-red px-5 py-3 text-white">
+          <div className="rounded-2xl bg-brand px-5 py-3 text-white">
             <span className="display text-3xl">{user.credits}</span>
             <span className="ml-2 text-sm text-white/85">{user.credits === 1 ? 'crédito restante' : 'créditos restantes'}</span>
           </div>
@@ -188,7 +188,7 @@ export function Studio() {
         {welcome && (
           <p
             role="status"
-            className={`develop mt-6 rounded-2xl px-5 py-4 font-medium ${welcome.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-pink text-red-deep'}`}
+            className={`develop mt-6 rounded-2xl px-5 py-4 font-medium ${welcome.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-brand-soft text-brand-deep'}`}
           >
             {welcome.text}
           </p>
@@ -208,7 +208,7 @@ export function Studio() {
                   </div>
                   <button
                     onClick={() => setSelfies((cur) => cur.filter((_, j) => j !== i))}
-                    className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-ink text-sm text-white hover:bg-red"
+                    className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-ink text-sm text-white hover:bg-brand"
                     aria-label={`Remover selfie ${i + 1}`}
                   >
                     ✕
@@ -216,7 +216,7 @@ export function Studio() {
                 </div>
               ))}
               {selfies.length < MAX_SELFIES && (
-                <label className="grid aspect-[3/4] cursor-pointer place-items-center rounded-lg border-2 border-dashed border-red/40 bg-white text-center text-sm font-medium text-red hover:border-red hover:bg-pink">
+                <label className="grid aspect-[3/4] cursor-pointer place-items-center rounded-lg border-2 border-dashed border-brand/40 bg-white text-center text-sm font-medium text-brand hover:border-brand hover:bg-brand-soft">
                   <span>
                     <span className="block text-2xl leading-none">+</span>
                     Adicionar
@@ -253,17 +253,17 @@ export function Studio() {
                     aria-pressed={count > 0}
                     title={blocked ? `Máximo de ${max} fotos por pedido` : count ? `Tirar ${o.name} do pedido` : `Adicionar foto ${o.name}`}
                     className={`group relative rounded-xl p-1.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                      count ? 'bg-red text-white' : 'bg-white ring-1 ring-line hover:ring-red/50'
+                      count ? 'bg-brand text-white' : 'bg-white ring-1 ring-line hover:ring-brand/50'
                     }`}
                   >
                     <OccasionPicture id={o.id} />
                     {count > 0 && (
-                      <span className="absolute top-2.5 right-2.5 grid size-6 place-items-center rounded-full bg-white text-xs font-bold text-red shadow">
+                      <span className="absolute top-2.5 right-2.5 grid size-6 place-items-center rounded-full bg-white text-xs font-bold text-brand shadow">
                         {count > 1 ? count : '✓'}
                       </span>
                     )}
                     <span className="mt-1.5 block truncate px-1 text-sm font-semibold">{o.name}</span>
-                    <span className={`block px-1 pb-0.5 text-xs ${count ? 'text-white/85' : 'text-red'}`}>
+                    <span className={`block px-1 pb-0.5 text-xs ${count ? 'text-white/85' : 'text-brand'}`}>
                       {count ? (
                         <>
                           <span className="group-hover:hidden">Escolhido</span>
@@ -294,10 +294,10 @@ export function Studio() {
                   const o = occasionOf(it.occasion)
                   if (!o || !catalog) return null
                   return (
-                    <li key={it.key} className="rounded-xl bg-[#fbf7f6] p-3 ring-1 ring-line">
+                    <li key={it.key} className="rounded-xl bg-[#f5f9fc] p-3 ring-1 ring-line">
                       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2.5">
                         <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
-                          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-red text-sm font-bold text-white">{i + 1}</span>
+                          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</span>
                           <div className="min-w-0">
                             <b className="block truncate leading-7">{o.name}</b>
                             <p className="text-xs text-muted">{o.description}</p>
@@ -314,7 +314,7 @@ export function Studio() {
                           <button
                             onClick={() => shuffle(it)}
                             title="Sortear fundo, roupa e expressão"
-                            className="order-first flex min-h-9 items-center justify-center gap-2 rounded-full bg-red px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(181_31_40/0.8)] transition hover:bg-red-deep active:translate-y-px"
+                            className="order-first flex min-h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(181_31_40/0.8)] transition hover:bg-brand-deep active:translate-y-px"
                           >
                             <svg
                               key={it.rolls ?? 0}
@@ -373,12 +373,12 @@ export function Studio() {
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 accent-[#d92d36]"
+              className="mt-0.5 size-5 shrink-0 accent-brand"
             />
             <span>
               Autorizo o uso das minhas selfies só para gerar estas fotos, incluindo o envio ao Google, que faz a geração. As selfies não ficam
               guardadas e as fotos são apagadas em 72 horas.{' '}
-              <Link to="/privacidade" className="font-medium text-red hover:underline">
+              <Link to="/privacidade" className="font-medium text-brand hover:underline">
                 Política de privacidade
               </Link>
             </span>
@@ -387,7 +387,7 @@ export function Studio() {
             <button
               disabled={!canGenerate}
               onClick={generate}
-              className="btn bg-red text-white hover:bg-red-deep disabled:cursor-not-allowed disabled:bg-red/40"
+              className="btn bg-brand text-white hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-brand/40"
             >
               {generating ? 'Revelando suas fotos…' : `Gerar ${total || ''} ${total === 1 ? 'foto' : 'fotos'}`}
             </button>
@@ -401,7 +401,7 @@ export function Studio() {
         {message && (
           <p
             role="status"
-            className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${message.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-pink text-red-deep'}`}
+            className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${message.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-brand-soft text-brand-deep'}`}
           >
             {message.text}
           </p>
@@ -416,7 +416,7 @@ export function Studio() {
               {busy.map((label, i) => (
                 <figure key={`busy-${i}`}>
                   <div className="print">
-                    <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-pink to-red/30" />
+                    <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-brand-soft to-brand/30" />
                   </div>
                   <figcaption className="mt-2 text-sm text-muted">Revelando {label}…</figcaption>
                 </figure>
@@ -429,7 +429,7 @@ export function Studio() {
         </section>
 
         <p className="mt-16 text-center">
-          <button onClick={deleteAccount} className="text-sm text-muted hover:text-red-deep hover:underline">
+          <button onClick={deleteAccount} className="text-sm text-muted hover:text-brand-deep hover:underline">
             Excluir minha conta e todas as fotos
           </button>
         </p>
@@ -442,7 +442,7 @@ function OccasionPicture({ id }: { id: string }) {
   const person = OCCASION_EXAMPLE[id]
   if (person) return <img src={examplePhoto(person, id)} alt="" className="aspect-[3/4] w-full rounded-lg object-cover" />
   return (
-    <span className="grid aspect-[3/4] w-full place-items-center rounded-lg bg-pink text-red">
+    <span className="grid aspect-[3/4] w-full place-items-center rounded-lg bg-brand-soft text-brand">
       <svg viewBox="0 0 24 24" className="w-1/2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <path d="M12 6v12M6 12h12" />
         <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -455,7 +455,7 @@ function OccasionPicture({ id }: { id: string }) {
 function Stepper({ qty, name, canAdd, onLess, onMore }: { qty: number; name: string; canAdd: boolean; onLess: () => void; onMore: () => void }) {
   const icon = 'size-4'
   const button =
-    'grid size-8 place-items-center rounded-full transition hover:bg-pink hover:text-red-deep disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
+    'grid size-8 place-items-center rounded-full transition hover:bg-brand-soft hover:text-brand-deep disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
   return (
     <span className="flex w-[7.5rem] items-center justify-between rounded-full bg-white p-0.5 ring-1 ring-line">
       <button
@@ -487,7 +487,7 @@ function Stepper({ qty, name, canAdd, onLess, onMore }: { qty: number; name: str
         disabled={!canAdd}
         aria-label={`Mais uma foto de ${name}`}
         title={canAdd ? 'Mais uma com a mesma combinação' : 'Limite do pedido'}
-        className={`${button} text-red`}
+        className={`${button} text-brand`}
       >
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className={icon}>
           <path d="M10 5v10M5 10h10" strokeLinecap="round" />
@@ -577,7 +577,7 @@ function Pick({
             onClick={() => (open ? setOpen(false) : show())}
             onKeyDown={onKey}
             className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-white pr-3 pl-3.5 text-left text-sm font-medium transition focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sun ${
-              open ? 'ring-2 ring-red' : 'ring-1 ring-line hover:ring-[#dcc3c3]'
+              open ? 'ring-2 ring-brand' : 'ring-1 ring-line hover:ring-[#bcd3e3]'
             }`}
           >
             <span id={`${id}-value`} className="truncate">
@@ -589,7 +589,7 @@ function Pick({
               stroke="currentColor"
               strokeWidth="2"
               aria-hidden
-              className={`size-4 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-red' : 'text-muted'}`}
+              className={`size-4 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-brand' : 'text-muted'}`}
             >
               <path d="M5.5 8l4.5 4.5L14.5 8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -598,7 +598,7 @@ function Pick({
             <ul
               role="listbox"
               aria-labelledby={`${id}-label`}
-              className="pop absolute inset-x-0 top-full z-30 mt-1.5 max-h-64 overflow-auto rounded-xl bg-white p-1.5 shadow-[0_14px_34px_-14px_rgb(60_0_0/0.4)] ring-1 ring-line"
+              className="pop absolute inset-x-0 top-full z-30 mt-1.5 max-h-64 overflow-auto rounded-xl bg-white p-1.5 shadow-[0_14px_34px_-14px_rgb(3_30_50/0.4)] ring-1 ring-line"
             >
               {options.map((o, i) => (
                 <li
@@ -607,8 +607,8 @@ function Pick({
                   aria-selected={o === value}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => choose(o)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${i === active ? 'bg-pink/70' : ''} ${
-                    o === value ? 'font-semibold text-red-deep' : 'text-ink'
+                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${i === active ? 'bg-brand-soft/70' : ''} ${
+                    o === value ? 'font-semibold text-brand-deep' : 'text-ink'
                   }`}
                 >
                   {name(o)}
@@ -631,7 +631,7 @@ function Panel({ n, title, hint, children }: { n: string; title: string; hint: s
   return (
     <section className="rounded-2xl bg-white p-5 ring-1 ring-line sm:p-6">
       <div className="flex items-baseline gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-pink text-sm font-bold text-red-deep">{n}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-deep">{n}</span>
         <h2 className="text-xl font-semibold">{title}</h2>
       </div>
       <p className="mt-1 mb-5 pl-11 text-sm text-muted">{hint}</p>
@@ -660,7 +660,7 @@ function PhotoCard({ photo, label, onDelete }: { photo: Photo; label: string; on
 
   return (
     <figure>
-      <div className="print">{src ? <img src={src} alt={label} className="develop" /> : <div className="aspect-[3/4] animate-pulse bg-pink" />}</div>
+      <div className="print">{src ? <img src={src} alt={label} className="develop" /> : <div className="aspect-[3/4] animate-pulse bg-brand-soft" />}</div>
       <figcaption className="mt-2 flex items-start justify-between gap-2">
         <span>
           <b className="block font-semibold">{label}</b>
@@ -668,11 +668,11 @@ function PhotoCard({ photo, label, onDelete }: { photo: Photo; label: string; on
         </span>
         <span className="flex items-center gap-3 text-sm">
           {src && (
-            <a href={src} download={`retratto-${photo.style}-${photo.id}.jpg`} className="font-semibold text-red hover:underline">
+            <a href={src} download={`retratto-${photo.style}-${photo.id}.jpg`} className="font-semibold text-brand hover:underline">
               Baixar
             </a>
           )}
-          <button onClick={onDelete} className="text-muted hover:text-red-deep">
+          <button onClick={onDelete} className="text-muted hover:text-brand-deep">
             Apagar
           </button>
         </span>
@@ -718,19 +718,19 @@ function ConfirmEmail({ email, onDone }: { email: string; onDone: (user: User, f
 
   return (
     <form onSubmit={submit} className="mt-6 flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:flex-row sm:items-center sm:p-6">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-pink text-2xl" aria-hidden>
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-2xl" aria-hidden>
         ✉️
       </span>
       <div className="flex-1">
         <p className="font-semibold">Confirme seu e-mail e ganhe 1 foto grátis</p>
         <p className="mt-0.5 text-sm text-muted">
           Enviamos um código de 6 dígitos para <span className="font-medium text-ink">{email}</span>. Não chegou? Olhe o spam ou{' '}
-          <button type="button" onClick={resend} className="font-semibold text-red hover:underline">
+          <button type="button" onClick={resend} className="font-semibold text-brand hover:underline">
             envie de novo
           </button>
           .
         </p>
-        {note && <p className={`mt-2 text-sm font-medium ${note.kind === 'ok' ? 'text-[#1d6b37]' : 'text-red-deep'}`}>{note.text}</p>}
+        {note && <p className={`mt-2 text-sm font-medium ${note.kind === 'ok' ? 'text-[#1d6b37]' : 'text-brand-deep'}`}>{note.text}</p>}
       </div>
       <div className="flex gap-2">
         <input
@@ -743,7 +743,7 @@ function ConfirmEmail({ email, onDone }: { email: string; onDone: (user: User, f
           placeholder="000000"
           className="field w-36 text-center text-lg font-semibold tracking-[0.3em]"
         />
-        <button disabled={busy || code.length !== 6} className="btn bg-red text-white hover:bg-red-deep disabled:opacity-50">
+        <button disabled={busy || code.length !== 6} className="btn bg-brand text-white hover:bg-brand-deep disabled:opacity-50">
           {busy ? '…' : 'Confirmar'}
         </button>
       </div>

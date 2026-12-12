@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { examplePhoto, type ExamplePerson } from '../lib/examples'
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
-  return <p className={`text-xs font-bold tracking-[0.16em] uppercase ${light ? 'text-white/80' : 'text-red'}`}>{children}</p>
+  return <p className={`text-xs font-bold tracking-[0.16em] uppercase ${light ? 'text-white/80' : 'text-brand'}`}>{children}</p>
 }
 
 // The same person, a different portrait style wherever people will see it: profile, CV, company site, chat.
@@ -80,7 +80,7 @@ export function Everywhere() {
   }, [index, visible, still])
 
   return (
-    <section id="exemplos" className="scroll-mt-4 bg-[#fbf7f6] py-16 sm:py-24">
+    <section id="exemplos" className="scroll-mt-4 bg-[#f5f9fc] py-16 sm:py-24">
       <div className="wrap">
         <Eyebrow>Primeira impressão</Eyebrow>
         <h2 className="display mt-3 max-w-[20ch] text-[clamp(36px,5vw,56px)]">Uma foto nova para todo lugar</h2>
@@ -88,7 +88,7 @@ export function Everywhere() {
           Recrutadores, clientes e colegas conhecem você pela foto antes de qualquer conversa. Cada estilo serve para um lugar.
         </p>
 
-        <div ref={box} className="relative mt-10 rounded-[28px] bg-pink px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:pt-20 lg:pb-20">
+        <div ref={box} className="relative mt-10 rounded-[28px] bg-brand-soft px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:pt-20 lg:pb-20">
           {/* Both people stay mounted, stacked in one cell: switching cross-dissolves card by card instead of
               unmounting one collage and fading the other in from nothing. */}
           <div aria-hidden="true" className="grid">
@@ -136,7 +136,7 @@ export function Everywhere() {
   )
 }
 
-const card = 'bg-white shadow-[0_24px_50px_-26px_rgb(60_0_0/0.45)] ring-1 ring-black/5'
+const card = 'bg-white shadow-[0_24px_50px_-26px_rgb(3_30_50/0.45)] ring-1 ring-black/5'
 
 function Tag({ children }: { children: ReactNode }) {
   return <span className="absolute -top-3 left-5 z-10 rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">{children}</span>
@@ -148,7 +148,7 @@ function Profile({ p, style }: Faded) {
   return (
     <div style={style} className={`relative rounded-2xl ${card} lg:-mr-5 lg:mt-10 lg:-rotate-2`}>
       <Tag>LinkedIn</Tag>
-      <div className="h-20 rounded-t-2xl bg-gradient-to-r from-red to-[#ff8a5c]" />
+      <div className="h-20 rounded-t-2xl bg-gradient-to-r from-brand to-[#38bdf8]" />
       <div className="px-6 pb-6">
         <img src={examplePhoto(p.id, 'linkedin')} alt="" className="-mt-14 size-28 rounded-full object-cover object-top ring-4 ring-white" />
         <p className="mt-3 text-xl font-semibold">{p.name}</p>
@@ -156,11 +156,11 @@ function Profile({ p, style }: Faded) {
           {p.role} na {p.company}
         </p>
         <p className="mt-2 text-sm text-muted">
-          {p.city} · <b className="text-red">500+ conexões</b>
+          {p.city} · <b className="text-brand">500+ conexões</b>
         </p>
         <div className="mt-4 flex gap-2">
-          <span className="rounded-full bg-red px-4 py-1.5 text-sm font-semibold text-white">Conectar</span>
-          <span className="rounded-full px-4 py-1.5 text-sm font-semibold text-red ring-1 ring-red">Mensagem</span>
+          <span className="rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-white">Conectar</span>
+          <span className="rounded-full px-4 py-1.5 text-sm font-semibold text-brand ring-1 ring-brand">Mensagem</span>
         </div>
       </div>
     </div>
@@ -180,11 +180,11 @@ function Resume({ p, style }: Faded) {
         </div>
       </div>
       <div className="mt-5 border-t-2 border-ink pt-4 text-sm">
-        <p className="text-[11px] font-bold tracking-[0.14em] text-red uppercase">Experiência</p>
+        <p className="text-[11px] font-bold tracking-[0.14em] text-brand uppercase">Experiência</p>
         {p.jobs.map((j) => (
           <Job key={j.role} {...j} />
         ))}
-        <p className="mt-4 text-[11px] font-bold tracking-[0.14em] text-red uppercase">Formação</p>
+        <p className="mt-4 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">Formação</p>
         <p className="mt-1 flex justify-between gap-2 font-semibold">
           {p.school[0]} <span className="font-normal text-muted">{p.school[1]}</span>
         </p>
@@ -214,7 +214,7 @@ function TeamPage({ p, style }: Faded) {
     <div style={style} className="relative md:col-span-2 lg:col-span-1 lg:-ml-5 lg:mt-6 lg:rotate-2">
       <Tag>Estúdio</Tag>
       <div className={`overflow-hidden rounded-xl ${card}`}>
-        <div className="flex items-center gap-1.5 border-b border-line bg-[#fbf7f6] px-3 py-2 lg:pl-8">
+        <div className="flex items-center gap-1.5 border-b border-line bg-[#f5f9fc] px-3 py-2 lg:pl-8">
           <span className="size-2 rounded-full bg-line" />
           <span className="size-2 rounded-full bg-line" />
           <span className="size-2 rounded-full bg-line" />
@@ -229,7 +229,7 @@ function TeamPage({ p, style }: Faded) {
         <div className="flex gap-5 p-5 max-sm:flex-col lg:pl-9">
           <img src={examplePhoto(p.id, 'estudio')} alt="" className="aspect-[3/4] w-32 shrink-0 rounded-lg object-cover" />
           <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] text-red uppercase">Nossa equipe</p>
+            <p className="text-[11px] font-bold tracking-[0.14em] text-brand uppercase">Nossa equipe</p>
             <p className="display mt-1 text-[28px]">{p.name}</p>
             <p className="font-medium">{p.role}</p>
             <p className="mt-2 text-sm text-muted">{p.bio}</p>
@@ -244,11 +244,11 @@ function Toast({ p, style, className }: Faded & { className: string }) {
   return (
     <div
       style={style}
-      className={`flex w-fit items-center gap-3 rounded-full bg-white py-2 pr-5 pl-2 shadow-[0_16px_30px_-18px_rgb(60_0_0/0.5)] ring-1 ring-black/5 ${className}`}
+      className={`flex w-fit items-center gap-3 rounded-full bg-white py-2 pr-5 pl-2 shadow-[0_16px_30px_-18px_rgb(3_30_50/0.5)] ring-1 ring-black/5 ${className}`}
     >
       <span className="relative">
         <img src={examplePhoto(p.id, 'casual')} alt="" className="size-11 rounded-full object-cover object-top" />
-        <span className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full bg-red text-[9px] font-bold text-white ring-2 ring-white">
+        <span className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
           ✓
         </span>
       </span>
@@ -269,7 +269,7 @@ const COMPARE = [
 
 export function Compare() {
   return (
-    <section className="bg-[#fbf7f6] py-16 sm:py-24">
+    <section className="bg-[#f5f9fc] py-16 sm:py-24">
       <div className="wrap">
         <Eyebrow>Comparação</Eyebrow>
         <h2 className="display mt-3 max-w-[20ch] text-[clamp(36px,5vw,56px)]">Retratto ou estúdio de fotografia?</h2>
@@ -277,14 +277,14 @@ export function Compare() {
           <div className="grid grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)] text-sm sm:text-base">
             <span className="border-b border-line p-4 sm:px-6" />
             <span className="border-b border-line p-4 font-semibold text-muted sm:px-6">Estúdio</span>
-            <span className="border-b border-red bg-red p-4 font-semibold text-white sm:px-6">Retratto</span>
+            <span className="border-b border-brand bg-brand p-4 font-semibold text-white sm:px-6">Retratto</span>
             {COMPARE.map(([k, studio, us], i) => {
               const last = i === COMPARE.length - 1 ? '' : 'border-b border-line'
               return (
                 <div key={k} className="contents">
                   <span className={`p-4 font-semibold sm:px-6 ${last}`}>{k}</span>
                   <span className={`p-4 text-muted sm:px-6 ${last}`}>{studio}</span>
-                  <span className={`bg-[#fff6f5] p-4 font-medium sm:px-6 ${last}`}>{us}</span>
+                  <span className={`bg-[#f2f8fc] p-4 font-medium sm:px-6 ${last}`}>{us}</span>
                 </div>
               )
             })}
@@ -335,14 +335,14 @@ const PROMISES = [
 
 export function Trust() {
   return (
-    <section className="bg-pink py-16 sm:py-24">
+    <section className="bg-brand-soft py-16 sm:py-24">
       <div className="wrap">
         <Eyebrow>Privacidade</Eyebrow>
         <h2 className="display mt-3 max-w-[20ch] text-[clamp(36px,5vw,56px)]">Seu rosto, do seu jeito</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {PROMISES.map(([icon, title, text]) => (
             <div key={title} className="rounded-2xl bg-white p-6 ring-1 ring-line">
-              <span className="grid size-11 place-items-center rounded-full bg-pink text-red">
+              <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
                 <svg
                   viewBox="0 0 24 24"
                   className="size-5"

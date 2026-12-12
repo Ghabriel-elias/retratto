@@ -63,13 +63,13 @@ function Row({ kicker, title, text, points, picture, flip = false }: { kicker: s
         <ul className="mt-5 space-y-2.5">
           {points.map((p) => (
             <li key={p} className="flex items-start gap-3">
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-red text-[11px] font-bold text-white">✓</span>
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">✓</span>
               {p}
             </li>
           ))}
         </ul>
       </div>
-      <div aria-hidden="true" className="grid min-h-80 place-items-center rounded-[28px] bg-pink p-5 sm:p-10">
+      <div aria-hidden="true" className="grid min-h-80 place-items-center rounded-[28px] bg-brand-soft p-5 sm:p-10">
         {picture}
       </div>
     </div>
@@ -78,9 +78,9 @@ function Row({ kicker, title, text, points, picture, flip = false }: { kicker: s
 
 function Window({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-26px_rgb(60_0_0/0.5)] ring-1 ring-black/5">
+    <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-26px_rgb(3_30_50/0.5)] ring-1 ring-black/5">
       <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
-        <span className="size-2 rounded-full bg-red" />
+        <span className="size-2 rounded-full bg-brand" />
         <span className="size-2 rounded-full bg-sun" />
         <span className="size-2 rounded-full bg-line" />
         <span className="ml-2 text-[11px] text-muted">{label}</span>
@@ -128,7 +128,7 @@ function Speed() {
           <div className="flex-1">
             <p className="text-sm font-semibold">{finished ? 'Pronto! 5 fotos reveladas' : `Revelando ${done} de 5…`}</p>
             <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
-              <span className="block h-full rounded-full bg-red transition-[width] duration-500" style={{ width: `${(done / 5) * 100}%` }} />
+              <span className="block h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(done / 5) * 100}%` }} />
             </span>
             <p className="mt-1.5 text-xs text-muted">{finished ? 'em 18 segundos' : 'só um instante'}</p>
           </div>
@@ -139,7 +139,7 @@ function Speed() {
               {tick > i + 1 ? (
                 <img src={examplePhoto('joao', s)} alt="" loading="lazy" className="develop" />
               ) : (
-                <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-pink to-red/30" />
+                <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-brand-soft to-brand/30" />
               )}
             </div>
           ))}
@@ -173,7 +173,7 @@ function Customize() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-red text-xs font-bold text-white">1</span>
+              <span className="grid size-6 place-items-center rounded-full bg-brand text-xs font-bold text-white">1</span>
               LinkedIn
             </p>
             <p className="mt-3 text-xs font-medium text-muted">Fundo · {SWATCHES[bg][0]}</p>
@@ -181,7 +181,7 @@ function Customize() {
               {SWATCHES.map(([name, color], i) => (
                 <span
                   key={name}
-                  className={`size-6 rounded-full ring-offset-2 transition ${i === bg ? 'ring-2 ring-red' : 'ring-1 ring-line'}`}
+                  className={`size-6 rounded-full ring-offset-2 transition ${i === bg ? 'ring-2 ring-brand' : 'ring-1 ring-line'}`}
                   style={{ background: color }}
                 />
               ))}
@@ -191,7 +191,7 @@ function Customize() {
               {OUTFITS.slice(0, 4).map((name, i) => (
                 <span
                   key={name}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${i === outfit % 4 ? 'bg-red text-white' : 'bg-[#fbf7f6] text-muted ring-1 ring-line'}`}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${i === outfit % 4 ? 'bg-brand text-white' : 'bg-[#f5f9fc] text-muted ring-1 ring-line'}`}
                 >
                   {name}
                 </span>
@@ -201,7 +201,7 @@ function Customize() {
         </div>
         <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm">
           <span className="text-muted">Expressão · Sorriso leve</span>
-          <span className="font-semibold text-red">Aleatório</span>
+          <span className="font-semibold text-brand">Aleatório</span>
         </div>
       </Window>
     </div>
@@ -219,11 +219,11 @@ function Likeness() {
             <img key={person} src={exampleSelfie(person)} alt="" className="develop" />
           </div>
         </figure>
-        <svg viewBox="0 0 40 24" className="w-8 shrink-0 text-red" aria-hidden="true">
+        <svg viewBox="0 0 40 24" className="w-8 shrink-0 text-brand" aria-hidden="true">
           <path d="M2 12h32m-9-9 9 9-9 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <figure className="relative w-[48%] rotate-2">
-          <span className="absolute -top-3 left-3 z-10 rounded-full bg-red px-3 py-1 text-xs font-bold text-white">Retratto</span>
+          <span className="absolute -top-3 left-3 z-10 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">Retratto</span>
           <div className="print">
             <img key={person} src={examplePhoto(person, 'linkedin')} alt="" className="develop" />
           </div>
@@ -235,7 +235,7 @@ function Likeness() {
             key={p.id}
             onClick={() => setPerson(p.id)}
             aria-pressed={person === p.id}
-            className={`min-h-9 rounded-full px-4 text-sm font-semibold transition ${person === p.id ? 'bg-red text-white' : 'bg-white text-ink ring-1 ring-line hover:ring-red'}`}
+            className={`min-h-9 rounded-full px-4 text-sm font-semibold transition ${person === p.id ? 'bg-brand text-white' : 'bg-white text-ink ring-1 ring-line hover:ring-brand'}`}
           >
             {p.name}
           </button>
@@ -247,12 +247,12 @@ function Likeness() {
 
 function Phone() {
   return (
-    <div className="w-60 rounded-[38px] bg-ink p-2.5 shadow-[0_30px_60px_-28px_rgb(60_0_0/0.7)]">
-      <div className="overflow-hidden rounded-[30px] bg-[#fbf7f6]">
+    <div className="w-60 rounded-[38px] bg-ink p-2.5 shadow-[0_30px_60px_-28px_rgb(3_30_50/0.7)]">
+      <div className="overflow-hidden rounded-[30px] bg-[#f5f9fc]">
         <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-ink" />
         <div className="flex items-center justify-between px-4 pt-3">
           <p className="display text-xl">Olá, Ana</p>
-          <span className="rounded-full bg-red px-2.5 py-0.5 text-[11px] font-semibold text-white">2 créditos</span>
+          <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-white">2 créditos</span>
         </div>
         <p className="px-4 text-[11px] text-muted">Suas fotos</p>
         <div className="grid grid-cols-2 gap-2.5 p-4 pt-2">
@@ -262,11 +262,11 @@ function Phone() {
                 <img src={examplePhoto('ana', s)} alt="" loading="lazy" />
               </div>
               <div className="mt-1 flex justify-center">
-                <span className="rounded-full bg-red px-2.5 py-0.5 text-[10px] font-semibold text-white">Baixar</span>
+                <span className="rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-semibold text-white">Baixar</span>
               </div>
             </div>
           ))}
-          <div className="grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed border-red/35 text-center text-[11px] font-medium text-red">
+          <div className="grid aspect-[3/4] place-items-center rounded-lg border-2 border-dashed border-brand/35 text-center text-[11px] font-medium text-brand">
             <span>
               <span className="block text-lg leading-none">+</span>
               Gerar mais
@@ -290,7 +290,7 @@ function Credits() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-xs text-muted">Saldo</p>
-          <p className="display text-5xl text-red">3</p>
+          <p className="display text-5xl text-brand">3</p>
         </div>
         <span className="text-sm text-muted">créditos restantes</span>
       </div>
@@ -301,7 +301,7 @@ function Credits() {
               <b className="block text-sm">{title}</b>
               <span className="text-xs text-muted">{sub}</span>
             </span>
-            <span className={`text-sm font-bold ${n > 0 ? 'text-red' : 'text-ink'}`}>{n > 0 ? `+${n}` : n}</span>
+            <span className={`text-sm font-bold ${n > 0 ? 'text-brand' : 'text-ink'}`}>{n > 0 ? `+${n}` : n}</span>
           </li>
         ))}
       </ul>

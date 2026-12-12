@@ -5,7 +5,7 @@
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:16px;padding:32px">
         <tr><td>
-          <p style="margin:0;font-size:22px;font-weight:800;color:#d92d36">Retratto</p>
+          <p style="margin:0;font-size:22px;font-weight:800;color:#0369a1">Retratto</p>
           <p style="margin:24px 0 8px;font-size:16px">Oi, {{ $name }}! Use este código para confirmar seu e-mail:</p>
           <p style="margin:0;font-size:36px;font-weight:800;letter-spacing:8px">{{ $code }}</p>
           <p style="margin:16px 0 0;font-size:14px;color:#6e5f5f">Ele vale por 15 minutos. Depois de confirmar, sua foto grátis entra na conta.</p>
