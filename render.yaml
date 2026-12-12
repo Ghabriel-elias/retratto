@@ -36,7 +36,7 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: FRONTEND_URLS
-        value: https://ghabriel-elias.github.io
+        value: https://retratto.com.br,https://www.retratto.com.br,https://ghabriel-elias.github.io
       - key: FREE_CREDITS
         value: "1"
       - key: FREE_IP_DAYS
