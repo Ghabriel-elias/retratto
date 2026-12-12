@@ -260,3 +260,46 @@ label:has(> input[type="checkbox"]) {
 @media (prefers-reduced-motion: reduce) {
   .roll { animation: none; }
 }
+
+/* A photo being made: pale paper with a light sweeping across it and a silhouette slowly coming through. */
+.developing {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(180deg, var(--color-brand-soft), color-mix(in srgb, var(--color-brand) 22%, white));
+}
+
+.developing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 0.65) 50%, transparent 75%);
+  animation: sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes emerge {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.42; }
+}
+
+.emerge {
+  animation: emerge 2.6s ease-in-out infinite;
+}
+
+/* Studio results dialog: the backdrop fades and the card rises. */
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+
+.backdrop-in {
+  animation: backdrop-in 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .developing::after, .emerge, .backdrop-in { animation: none; }
+}

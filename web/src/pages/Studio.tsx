@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { DevelopingPrint, PhotoCard, RevealDialog, type Reveal } from '../components/PhotoViews'
 import { api, type Catalog, type Choice, type Occasion, type Photo, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { examplePhoto, type ExamplePerson } from '../lib/examples'
@@ -30,14 +31,14 @@ type Item = Choice & { key: number; qty: number; rolls?: number }
 const totalOf = (list: Item[]) => list.reduce((n, it) => n + it.qty, 0)
 
 export function Studio() {
-  const { user, loading, setUser, signOut } = useAuth()
+  const { user, loading, setUser } = useAuth()
   const [catalog, setCatalog] = useState<Catalog>()
   const [photos, setPhotos] = useState<Photo[]>([])
   const [selfies, setSelfies] = useState<File[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState<string[]>([])
-  const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
+  const [reveal, setReveal] = useState<Reveal | null>(null)
   const [welcome, setWelcome] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function Studio() {
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
+  const closeReveal = useCallback(() => setReveal(null), [])
 
   if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
   if (!user) return <Navigate to="/entrar" replace />
@@ -125,8 +127,9 @@ export function Studio() {
   }
 
   async function generate() {
-    setBusy(items.flatMap((it) => Array<string>(it.qty).fill(labelOf(it))))
-    setMessage(null)
+    const labels = items.flatMap((it) => Array<string>(it.qty).fill(labelOf(it)))
+    setBusy(labels)
+    setReveal({ phase: 'working', labels })
     try {
       const r = await api.generate(
         selfies,
@@ -135,13 +138,10 @@ export function Studio() {
       setUser(r.user)
       setPhotos((cur) => [...r.photos, ...cur])
       setItems([])
-      setMessage(
-        r.failed.length
-          ? { kind: 'error', text: `Não deu para gerar: ${r.failed.join(', ')}. O crédito voltou para você.` }
-          : { kind: 'ok', text: 'Prontas! Suas fotos estão logo abaixo.' },
-      )
+      // Only reopen if the person did not close the dialog while waiting.
+      setReveal((cur) => (cur ? { phase: 'done', photos: r.photos, failed: r.failed } : cur))
     } catch (e) {
-      setMessage({ kind: 'error', text: (e as Error).message })
+      setReveal({ phase: 'error', text: (e as Error).message })
     } finally {
       setBusy([])
     }
@@ -150,26 +150,17 @@ export function Studio() {
   async function removePhoto(id: number) {
     await api.deletePhoto(id).catch(() => undefined)
     setPhotos((cur) => cur.filter((p) => p.id !== id))
+    setReveal((cur) => (cur?.phase === 'done' ? { ...cur, photos: cur.photos.filter((p) => p.id !== id) } : cur))
   }
 
-  async function deleteAccount() {
-    if (!window.confirm('Excluir sua conta e todas as fotos? Isso não pode ser desfeito.')) return
-    await api.deleteAccount()
-    await signOut()
-  }
+  const photoLabel = (p: Photo) => p.label ?? occasionOf(p.style)?.name ?? p.style
 
   return (
     <div className="bg-[#f5f9fc]">
       <div className="wrap py-10 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="display text-[clamp(36px,5vw,52px)]">Olá, {user.name.split(' ')[0]}</h1>
-            <p className="mt-1 text-muted">Monte o pedido abaixo. Cada item vira uma foto.</p>
-          </div>
-          <div className="rounded-2xl bg-brand px-5 py-3 text-white">
-            <span className="display text-3xl">{user.credits}</span>
-            <span className="ml-2 text-sm text-white/85">{user.credits === 1 ? 'crédito restante' : 'créditos restantes'}</span>
-          </div>
+        <div>
+          <h1 className="display text-[clamp(36px,5vw,52px)]">Olá, {user.name.split(' ')[0]}</h1>
+          <p className="mt-1 text-muted">Monte o pedido abaixo. Cada item vira uma foto.</p>
         </div>
 
         {!user.email_verified && (
@@ -396,47 +387,31 @@ export function Studio() {
             </button>
             <span className="text-xs text-muted">
               {notEnough
-                ? `Você tem ${user.credits} ${user.credits === 1 ? 'crédito' : 'créditos'} para ${total} fotos.`
+                ? user.credits
+                  ? `Você tem ${user.credits} ${user.credits === 1 ? 'crédito' : 'créditos'} para ${total} fotos.`
+                  : 'Você está sem créditos.'
                 : missing || `Usa ${total} ${total === 1 ? 'crédito' : 'créditos'}.`}
             </span>
           </div>
         </div>
-        {message && (
-          <p
-            role="status"
-            className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${message.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-brand-soft text-brand-deep'}`}
-          >
-            {message.text}
-          </p>
-        )}
 
         <section className="mt-14">
           <h2 className="display text-[clamp(28px,4vw,40px)]">Suas fotos</h2>
           {photos.length === 0 && !generating ? (
             <p className="mt-3 text-muted">Nenhuma foto ainda. Elas aparecem aqui assim que ficarem prontas.</p>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
               {busy.map((label, i) => (
-                <figure key={`busy-${i}`}>
-                  <div className="print">
-                    <div className="aspect-[3/4] animate-pulse bg-gradient-to-b from-brand-soft to-brand/30" />
-                  </div>
-                  <figcaption className="mt-2 text-sm text-muted">Revelando {label}…</figcaption>
-                </figure>
+                <DevelopingPrint key={`busy-${i}`} label={label} />
               ))}
               {photos.map((p) => (
-                <PhotoCard key={p.id} photo={p} label={p.label ?? occasionOf(p.style)?.name ?? p.style} onDelete={() => removePhoto(p.id)} />
+                <PhotoCard key={p.id} photo={p} label={photoLabel(p)} onDelete={() => removePhoto(p.id)} />
               ))}
             </div>
           )}
         </section>
-
-        <p className="mt-16 text-center">
-          <button onClick={deleteAccount} className="text-sm text-muted hover:text-brand-deep hover:underline">
-            Excluir minha conta e todas as fotos
-          </button>
-        </p>
       </div>
+      {reveal && <RevealDialog reveal={reveal} labelOf={photoLabel} onDelete={removePhoto} onClose={closeReveal} />}
     </div>
   )
 }
@@ -640,47 +615,6 @@ function Panel({ n, title, hint, children }: { n: string; title: string; hint: s
       <p className="mt-1 mb-5 pl-11 text-sm text-muted">{hint}</p>
       {children}
     </section>
-  )
-}
-
-function PhotoCard({ photo, label, onDelete }: { photo: Photo; label: string; onDelete: () => void }) {
-  const [src, setSrc] = useState<string>()
-  const [hoursLeft] = useState(() => Math.max(0, Math.round((new Date(photo.expires_at).getTime() - Date.now()) / 3_600_000)))
-
-  useEffect(() => {
-    let url: string | undefined
-    api
-      .photoBlob(photo.id)
-      .then((b) => {
-        url = URL.createObjectURL(b)
-        setSrc(url)
-      })
-      .catch(() => undefined)
-    return () => {
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [photo.id])
-
-  return (
-    <figure>
-      <div className="print">{src ? <img src={src} alt={label} className="develop" /> : <div className="aspect-[3/4] animate-pulse bg-brand-soft" />}</div>
-      <figcaption className="mt-2 flex items-start justify-between gap-2">
-        <span>
-          <b className="block font-semibold">{label}</b>
-          <span className="text-xs text-muted">apaga em {hoursLeft} h</span>
-        </span>
-        <span className="flex items-center gap-3 text-sm">
-          {src && (
-            <a href={src} download={`retratto-${photo.style}-${photo.id}.jpg`} className="font-semibold text-brand hover:underline">
-              Baixar
-            </a>
-          )}
-          <button onClick={onDelete} className="text-muted hover:text-brand-deep">
-            Apagar
-          </button>
-        </span>
-      </figcaption>
-    </figure>
   )
 }
 

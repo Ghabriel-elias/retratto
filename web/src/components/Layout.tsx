@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { logoUrl } from '../lib/examples'
 import { COMPANY_CNPJ, CONTACT_EMAIL } from '../lib/legal'
 import { useAuth } from '../lib/auth'
+import { creditsLabel } from '../lib/format'
 
 const SECTIONS = [
   { id: 'como-funciona', label: 'Como funciona' },
@@ -67,15 +68,27 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
             {user ? (
               <>
-                <span className={`hidden rounded-full px-3 py-1 text-sm font-semibold sm:inline ${onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'}`}>
-                  {user.credits} {user.credits === 1 ? 'crédito' : 'créditos'}
+                <span className={`rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap ${onHome ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand-deep'}`}>
+                  {creditsLabel(user.credits)}
                 </span>
-                <Link to="/estudio" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-brand text-white hover:bg-brand-deep'}`}>
-                  Meu estúdio
+                {pathname !== '/estudio' && (
+                  <Link
+                    to="/estudio"
+                    className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-brand text-white hover:bg-brand-deep'}`}
+                  >
+                    Meu estúdio
+                  </Link>
+                )}
+                <Link
+                  to="/perfil"
+                  aria-label="Meu perfil"
+                  title="Meu perfil"
+                  className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold transition ${
+                    onHome ? 'bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25' : 'bg-ink text-white hover:bg-brand-deep'
+                  } ${pathname === '/perfil' ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+                >
+                  {user.name.trim().charAt(0).toUpperCase()}
                 </Link>
-                <button onClick={signOut} className={`px-2 text-sm ${onHome ? 'text-white/80 hover:text-white' : 'text-muted hover:text-ink'}`}>
-                  Sair
-                </button>
               </>
             ) : (
               <Link to="/entrar" className={`btn min-h-10 px-5 text-sm ${onHome ? 'bg-white text-ink hover:bg-brand-soft' : 'bg-ink text-white hover:bg-black'}`}>
@@ -103,6 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
             {user ? (
               <>
                 <Link to="/estudio" className="hover:text-brand">Meu estúdio</Link>
+                <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>
               </>
             ) : (
