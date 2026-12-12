@@ -69,7 +69,7 @@ export function Layout({ children }: { children: ReactNode }) {
             {user ? (
               <>
                 <span className="mr-2 hidden items-center gap-1 md:flex">
-                  <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Estúdio</NavLink>
+                  <NavLink to="/estudio" light={onHome} active={pathname === '/estudio'}>Nova foto</NavLink>
                   <NavLink to="/fotos" light={onHome} active={pathname === '/fotos'}>Minhas fotos</NavLink>
                 </span>
                 <span
@@ -115,7 +115,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <FooterCol title="Sua conta">
             {user ? (
               <>
-                <Link to="/estudio" className="hover:text-brand">Estúdio</Link>
+                <Link to="/estudio" className="hover:text-brand">Nova foto</Link>
                 <Link to="/fotos" className="hover:text-brand">Minhas fotos</Link>
                 <Link to="/perfil" className="hover:text-brand">Meu perfil</Link>
                 <button onClick={signOut} className="text-left hover:text-brand">Sair</button>

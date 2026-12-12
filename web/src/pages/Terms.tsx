@@ -38,7 +38,7 @@ export function Terms() {
             A foto 3x4 serve para currículo, crachá e cadastros. Ela <b>não</b> serve para RG, CNH, passaporte ou outros documentos
             oficiais, que exigem foto tirada pelo próprio órgão.
           </li>
-          <li>As fotos ficam no seu estúdio por 72 horas. Baixe as que quiser guardar antes disso.</li>
+          <li>As fotos ficam em Minhas fotos por 72 horas. Baixe as que quiser guardar antes disso.</li>
         </ul>
       </Section>
 
@@ -63,7 +63,7 @@ export function Terms() {
       </Section>
 
       <Section title="Encerrar a conta">
-        <p>Você pode excluir a conta a qualquer momento no seu estúdio. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos.</p>
+        <p>Você pode excluir a conta a qualquer momento no seu perfil. A conta e todas as fotos são apagadas na hora, e créditos restantes são perdidos.</p>
       </Section>
 
       <Section title="Mudanças e contato">

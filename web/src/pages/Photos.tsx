@@ -24,7 +24,7 @@ export function Photos() {
           </div>
           {list.length > 0 && (
             <Link to="/estudio" className="btn min-h-10 bg-brand px-5 text-sm text-white hover:bg-brand-deep">
-              Fazer mais fotos
+              Nova foto
             </Link>
           )}
         </div>
@@ -50,9 +50,9 @@ export function Photos() {
               <div className="developing" />
             </div>
             <p className="mt-6 text-xl font-semibold">Nenhuma foto por aqui ainda</p>
-            <p className="mt-1 max-w-sm text-muted">As fotos que você revelar no estúdio aparecem aqui.</p>
+            <p className="mt-1 max-w-sm text-muted">Monte sua primeira foto: ela aparece aqui assim que ficar pronta.</p>
             <Link to="/estudio" className="btn mt-6 bg-brand text-white hover:bg-brand-deep">
-              Ir para o estúdio
+              Nova foto
             </Link>
           </div>
         ) : (

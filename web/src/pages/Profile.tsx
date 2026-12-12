@@ -67,7 +67,7 @@ export function Profile() {
           <Group>
             <Row label="Créditos" value={creditsLabel(user.credits)} />
             <Row label="Minhas fotos" value={count === undefined ? '…' : count === 0 ? 'Nenhuma' : `${count} ${count === 1 ? 'foto' : 'fotos'}`} to="/fotos" />
-            <Row label="Estúdio" value="Montar novas fotos" to="/estudio" />
+            <Row label="Nova foto" value="Montar e gerar" to="/estudio" />
             <Row label="E-mail" value={user.email_verified ? 'Confirmado' : 'Não confirmado'} to={user.email_verified ? undefined : '/estudio'} />
           </Group>
 

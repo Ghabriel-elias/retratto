@@ -9,12 +9,12 @@ import { examplePhoto, exampleSelfie, PEOPLE, STYLE_INFO, STYLE_ORDER, type Exam
 
 const FAQ = [
   ['A foto fica parecida comigo?', 'A IA mantém seus traços, tom de pele, barba e cabelo. Com selfies de frente e boa luz o resultado fica melhor. Se algum estilo falhar, o crédito volta para você.'],
-  ['O que acontece com as minhas selfies?', 'São usadas só para gerar as fotos e não ficam guardadas. As fotos prontas ficam no seu estúdio por 72 horas e depois são apagadas.'],
+  ['O que acontece com as minhas selfies?', 'São usadas só para gerar as fotos e não ficam guardadas. As fotos prontas ficam em Minhas fotos por 72 horas e depois são apagadas.'],
   ['Quais estilos existem?', 'São 15 ocasiões, entre elas LinkedIn, 3x4, formatura, saúde, advocacia, imóveis, beleza, tecnologia, gastronomia e agro. Em cada uma você escolhe o fundo, a roupa e a expressão, o que dá mais de 450 combinações. Sem ideia? O botão Aleatório monta uma para você.'],
   ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Cada foto gerada usa 1 crédito.'],
   ['Serve para RG ou passaporte?', 'Não. A foto 3x4 é para currículo, crachá e cadastros. Documentos oficiais pedem a foto tirada pelo próprio órgão.'],
   ['Quanto tempo demora?', 'De 10 a 30 segundos por pedido. Se ninguém usou o site nos últimos minutos, o primeiro acesso pode levar até um minuto.'],
-  ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no seu estúdio. A conta e todas as fotos são excluídas na hora.'],
+  ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no seu perfil. A conta e todas as fotos são excluídas na hora.'],
 ]
 
 export function Home() {
@@ -39,7 +39,7 @@ export function Home() {
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <Link to={cta} className="btn bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
-                  {user ? 'Abrir o estúdio' : 'Testar com 1 foto grátis'}
+                  {user ? 'Nova foto' : 'Testar com 1 foto grátis'}
                 </Link>
                 <span className="text-sm text-white/80">Sem cartão de crédito</span>
               </div>
@@ -122,7 +122,7 @@ export function Home() {
             <h2 className="display max-w-[16ch] text-[clamp(34px,4.5vw,56px)]">A sua próxima foto de perfil está a uma selfie de distância</h2>
             <p className="mt-4 max-w-md text-white/85">Crie a conta, envie uma selfie e monte o seu estilo. As 5 primeiras fotos são por nossa conta.</p>
             <Link to={cta} className="btn mt-7 bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
-              {user ? 'Abrir o estúdio' : 'Criar conta grátis'}
+              {user ? 'Nova foto' : 'Criar conta grátis'}
             </Link>
           </div>
           <div className="relative mt-10 hidden h-64 sm:block lg:mt-0" aria-hidden="true">

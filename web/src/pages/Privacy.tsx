@@ -74,7 +74,7 @@ export function Privacy() {
           <li>pedir a portabilidade dos dados.</li>
         </ul>
         <p>
-          Você mesmo pode apagar fotos e excluir a conta no <Link to="/estudio">seu estúdio</Link>. Para os outros pedidos, escreva para <Mail />.
+          Você mesmo pode apagar fotos em <Link to="/fotos">Minhas fotos</Link> e excluir a conta no <Link to="/perfil">seu perfil</Link>. Para os outros pedidos, escreva para <Mail />.
           Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
         </p>
       </Section>
