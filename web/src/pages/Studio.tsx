@@ -58,7 +58,7 @@ export function Studio() {
   if (loading) return <p className="py-24 text-center text-muted">Carregando…</p>
   if (!user) return <Navigate to="/entrar" replace />
 
-  const max = catalog?.max_per_order ?? 5
+  const max = catalog?.max_per_order ?? 3
   const occasionOf = (id: string) => catalog?.occasions.find((o) => o.id === id)
   const combinations = catalog?.occasions.reduce((n, o) => n + o.backgrounds.length * o.outfits.length * o.expressions.length, 0) ?? 0
   const labelOf = (c: Choice) =>
@@ -80,7 +80,10 @@ export function Studio() {
 
   function addSelfies(files: FileList | null) {
     if (!files) return
-    setSelfies((cur) => [...cur, ...Array.from(files)].slice(0, MAX_SELFIES))
+    // Copy now: the input is cleared right after this call, which empties the live FileList
+    // before React runs the updater below.
+    const picked = Array.from(files)
+    setSelfies((cur) => [...cur, ...picked].slice(0, MAX_SELFIES))
   }
 
   // An occasion card works as a toggle: on adds one photo of it, off takes it out of the order.
@@ -314,7 +317,7 @@ export function Studio() {
                           <button
                             onClick={() => shuffle(it)}
                             title="Sortear fundo, roupa e expressão"
-                            className="order-first flex min-h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(181_31_40/0.8)] transition hover:bg-brand-deep active:translate-y-px"
+                            className="order-first flex min-h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(3_30_50/0.7)] transition hover:bg-brand-deep active:translate-y-px"
                           >
                             <svg
                               key={it.rolls ?? 0}

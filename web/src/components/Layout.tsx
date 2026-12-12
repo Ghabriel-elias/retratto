@@ -19,8 +19,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   )
 }
 
-// The app uses HashRouter, so a plain "#section" href would be read as a route. This scrolls instead,
-// going back to the home page first when needed.
+// Scrolls to a home-page section, going back to the home page first when needed.
 function SectionLink({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -34,7 +33,7 @@ function SectionLink({ id, className, children }: { id: string; className?: stri
   }
 
   return (
-    <a href={`#/`} onClick={go} className={className}>
+    <a href={`${import.meta.env.BASE_URL}#${id}`} onClick={go} className={className}>
       {children}
     </a>
   )

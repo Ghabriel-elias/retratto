@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AuthProvider } from './lib/auth'
 import { Home } from './pages/Home'
@@ -7,11 +7,12 @@ import { Privacy } from './pages/Privacy'
 import { Studio } from './pages/Studio'
 import { Terms } from './pages/Terms'
 
-// HashRouter: GitHub Pages has no server-side rewrites for client routes.
+// GitHub Pages has no rewrites for client routes: the build copies index.html to 404.html, so a direct
+// visit to /retratto/estudio still loads the app, and the router reads the real path.
 export default function App() {
   return (
     <AuthProvider>
-      <HashRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -22,7 +23,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
-      </HashRouter>
+      </BrowserRouter>
     </AuthProvider>
   )
 }

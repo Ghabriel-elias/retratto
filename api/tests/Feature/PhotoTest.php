@@ -151,7 +151,7 @@ class PhotoTest extends TestCase
     {
         $user = User::factory()->create(['credits' => 10]);
 
-        $this->generate($user, array_fill(0, 6, ['occasion' => 'linkedin']))
+        $this->generate($user, array_fill(0, 4, ['occasion' => 'linkedin']))
             ->assertStatus(422)->assertJsonValidationErrors(['styles']);
     }
 
@@ -159,7 +159,7 @@ class PhotoTest extends TestCase
     {
         $this->getJson('/api/styles')
             ->assertOk()
-            ->assertJsonPath('max_per_order', 5)
+            ->assertJsonPath('max_per_order', 3)
             ->assertJsonPath('occasions.0.id', 'linkedin')
             ->assertJsonPath('backgrounds.escritorio.name', 'Escritório');
     }

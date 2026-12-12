@@ -24,7 +24,7 @@ return [
     'identity_prompt' => $identity,
 
     // Most photos one order can ask for (each photo is one credit).
-    'max_per_order' => 5,
+    'max_per_order' => 3,
 
     // A photo is an occasion combined with a background, an outfit and an expression. Each occasion lists the
     // options that make sense for it; the first of each list is its default. The prompt is built from the parts.

@@ -13,7 +13,7 @@ export function Features() {
       <div className="mt-12 space-y-16 sm:space-y-24">
         <Row
           kicker="Velocidade"
-          title="Uma selfie entra, cinco retratos saem em segundos"
+          title="Uma selfie entra, três retratos saem em segundos"
           text="Envie a selfie, monte as fotos e acompanhe as fotos sendo reveladas na tela. Nada de agendar, se arrumar ou esperar a edição."
           points={['De 10 a 30 segundos por pedido', 'Até 3 selfies para a IA conhecer melhor o seu rosto']}
           picture={<Speed />}
@@ -115,9 +115,10 @@ function useTicker(steps: number, ms: number) {
 }
 
 function Speed() {
-  const { ref, tick } = useTicker(11, 650)
-  const done = STYLE_ORDER.filter((_, i) => tick > i + 1).length
-  const finished = done === STYLE_ORDER.length
+  const { ref, tick } = useTicker(8, 650)
+  const shots = STYLE_ORDER.slice(0, 3)
+  const done = shots.filter((_, i) => tick > i + 1).length
+  const finished = done === shots.length
   return (
     <div ref={ref} className="w-full max-w-md">
       <Window label="meu estúdio · gerando">
@@ -126,15 +127,15 @@ function Speed() {
             <img src={exampleSelfie('joao')} alt="" loading="lazy" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold">{finished ? 'Pronto! 5 fotos reveladas' : `Revelando ${done} de 5…`}</p>
+            <p className="text-sm font-semibold">{finished ? 'Pronto! 3 fotos reveladas' : `Revelando ${done} de 3…`}</p>
             <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
-              <span className="block h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(done / 5) * 100}%` }} />
+              <span className="block h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(done / shots.length) * 100}%` }} />
             </span>
             <p className="mt-1.5 text-xs text-muted">{finished ? 'em 18 segundos' : 'só um instante'}</p>
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-5 gap-2">
-          {STYLE_ORDER.map((s, i) => (
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          {shots.map((s, i) => (
             <div key={s} className="print p-1 pb-1.5">
               {tick > i + 1 ? (
                 <img src={examplePhoto('joao', s)} alt="" loading="lazy" className="develop" />
