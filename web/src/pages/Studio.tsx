@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { ConfirmEmailScreen } from '../components/ConfirmEmail'
 import { RevealDialog, type Reveal } from '../components/PhotoViews'
 import { OccasionGridSkeleton, StudioSkeleton } from '../components/Skeletons'
 import { Spinner } from '../components/Spinner'
-import { api, type Choice, type Occasion, type Photo, type User } from '../lib/api'
+import { api, type Choice, type Occasion, type Photo } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
 import { DiceIcon, OccasionPicture, Pick } from '../components/StylePicker'
@@ -44,6 +45,26 @@ export function Studio() {
     [occasionOf(c.occasion)?.name ?? c.occasion, catalog?.backgrounds[c.background]?.name, catalog?.outfits[c.outfit]?.name]
       .filter(Boolean)
       .join(' · ')
+
+  // E-mail accounts confirm the address first; the free photo comes with it.
+  if (!user.email_verified) {
+    return (
+      <ConfirmEmailScreen
+        user={user}
+        onDone={(u, free) => {
+          setUser(u)
+          setWelcome(
+            free
+              ? { kind: 'ok', text: 'E-mail confirmado! Sua foto grátis já está na conta: escolha o estilo que quiser e gere.' }
+              : {
+                  kind: 'error',
+                  text: 'E-mail confirmado. A foto grátis já foi usada neste aparelho ou nesta rede, então ela não entrou desta vez.',
+                },
+          )
+        }}
+      />
+    )
+  }
 
   const total = totalOf(items)
   const generating = busy.length > 0
@@ -141,22 +162,6 @@ export function Studio() {
           <p className="mt-1 text-muted">Monte o pedido abaixo. Cada item vira uma foto.</p>
         </div>
 
-        {!user.email_verified && (
-          <ConfirmEmail
-            email={user.email}
-            onDone={(u, free) => {
-              setUser(u)
-              setWelcome(
-                free
-                  ? { kind: 'ok', text: 'E-mail confirmado! Sua foto grátis já está na conta: escolha o estilo que quiser e gere.' }
-                  : {
-                      kind: 'error',
-                      text: 'E-mail confirmado. A foto grátis já foi usada neste aparelho ou nesta rede, então ela não entrou desta vez.',
-                    },
-              )
-            }}
-          />
-        )}
         {welcome && (
           <p
             role="status"
@@ -448,75 +453,5 @@ function Panel({ n, title, hint, children }: { n: string; title: string; hint: s
       <p className="mt-1 mb-5 pl-11 text-sm text-muted">{hint}</p>
       {children}
     </section>
-  )
-}
-
-// New e-mail accounts start with no credits: the six-digit code from the e-mail confirms it and adds the free photo.
-function ConfirmEmail({ email, onDone }: { email: string; onDone: (user: User, free: boolean) => void }) {
-  const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [note, setNote] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setBusy(true)
-    setNote(null)
-    try {
-      const r = await api.verifyEmail(code)
-      onDone(r.user, r.free_photo)
-    } catch (err) {
-      setNote({ kind: 'error', text: (err as Error).message })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function resend() {
-    setNote(null)
-    try {
-      const r = await api.resendCode()
-      setCode('')
-      setNote(
-        r.code_sent
-          ? { kind: 'ok', text: 'Enviamos um código novo.' }
-          : { kind: 'error', text: 'Não conseguimos enviar agora. Tente de novo em alguns minutos.' },
-      )
-    } catch (err) {
-      setNote({ kind: 'error', text: (err as Error).message })
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="mt-6 flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:flex-row sm:items-center sm:p-6">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-2xl" aria-hidden>
-        ✉️
-      </span>
-      <div className="flex-1">
-        <p className="font-semibold">Confirme seu e-mail e ganhe 1 foto grátis</p>
-        <p className="mt-0.5 text-sm text-muted">
-          Enviamos um código de 6 dígitos para <span className="font-medium text-ink">{email}</span>. Não chegou? Olhe o spam ou{' '}
-          <button type="button" onClick={resend} className="font-semibold text-brand hover:underline">
-            envie de novo
-          </button>
-          .
-        </p>
-        {note && <p className={`mt-2 text-sm font-medium ${note.kind === 'ok' ? 'text-[#1d6b37]' : 'text-brand-deep'}`}>{note.text}</p>}
-      </div>
-      <div className="flex gap-2">
-        <input
-          aria-label="Código de confirmação"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/D/g, ''))}
-          placeholder="000000"
-          className="field w-36 text-center text-lg font-semibold tracking-[0.3em]"
-        />
-        <button disabled={busy || code.length !== 6} className="btn bg-brand text-white hover:bg-brand-deep disabled:opacity-50">
-          {busy ? <Spinner label="Confirmando" /> : 'Confirmar'}
-        </button>
-      </div>
-    </form>
   )
 }

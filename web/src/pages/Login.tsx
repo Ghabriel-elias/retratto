@@ -19,7 +19,8 @@ declare global {
 export function Login() {
   const { user, signIn } = useAuth()
   const navigate = useNavigate()
-  const [mode, setMode] = useState<'entrar' | 'criar'>('criar')
+  // Links can open straight on "Entrar" (/entrar?modo=entrar); otherwise it starts on "Criar conta".
+  const [mode, setMode] = useState<'entrar' | 'criar'>(() => (new URLSearchParams(location.search).get('modo') === 'entrar' ? 'entrar' : 'criar'))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

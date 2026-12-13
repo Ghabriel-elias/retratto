@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { ConfirmEmailScreen } from '../components/ConfirmEmail'
 import { Bone } from '../components/Skeletons'
 import { Spinner } from '../components/Spinner'
 import { api, type Package, type Payment, type User } from '../lib/api'
@@ -11,12 +12,13 @@ import { CONTACT_EMAIL } from '../lib/legal'
 import { usePlans } from '../lib/queries'
 
 export function Credits() {
-  const { user, loading } = useAuth()
+  const { user, loading, setUser } = useAuth()
   const plans = usePlans()
   const [params, setParams] = useSearchParams()
   const paymentId = Number(params.get('pagamento')) || null
 
   if (!loading && !user) return <Navigate to="/entrar" replace />
+  if (user && !user.email_verified) return <ConfirmEmailScreen user={user} onDone={(u) => setUser(u)} />
 
   return (
     <div className="bg-[#f5f9fc]">
