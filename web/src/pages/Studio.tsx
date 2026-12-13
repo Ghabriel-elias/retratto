@@ -26,7 +26,7 @@ export function Studio() {
   const [busy, setBusy] = useState<string[]>([])
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const [revealOpen, setRevealOpen] = useState(false)
-  const [welcome, setWelcome] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
+  const [welcome, setWelcome] = useState<{ free: boolean } | null>(null)
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
@@ -53,14 +53,7 @@ export function Studio() {
         user={user}
         onDone={(u, free) => {
           setUser(u)
-          setWelcome(
-            free
-              ? { kind: 'ok', text: 'E-mail confirmado! Sua foto grátis já está na conta: escolha o estilo que quiser e gere.' }
-              : {
-                  kind: 'error',
-                  text: 'E-mail confirmado. A foto grátis já foi usada neste aparelho ou nesta rede, então ela não entrou desta vez.',
-                },
-          )
+          setWelcome({ free })
         }}
       />
     )
@@ -163,12 +156,47 @@ export function Studio() {
         </div>
 
         {welcome && (
-          <p
+          <div
             role="status"
-            className={`develop mt-6 rounded-2xl px-5 py-4 font-medium ${welcome.kind === 'ok' ? 'bg-[#e5f5ea] text-[#1d6b37]' : 'bg-brand-soft text-brand-deep'}`}
+            className={`develop relative mt-6 flex flex-col gap-4 rounded-2xl p-5 ring-1 sm:flex-row sm:items-center sm:p-6 ${
+              welcome.free ? 'bg-[#e5f5ea] text-[#1d6b37] ring-[#b7e3c4]' : 'bg-[#fff7e6] text-[#7a4a00] ring-[#f5d58a]'
+            }`}
           >
-            {welcome.text}
-          </p>
+            <span className={`grid size-12 shrink-0 place-items-center rounded-full ${welcome.free ? 'bg-[#1d6b37] text-white' : 'bg-[#f5a623] text-white'}`} aria-hidden>
+              {welcome.free ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-6">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-6">
+                  <path d="M12 7.5v5.5M12 16.5v.5" strokeLinecap="round" />
+                </svg>
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold text-ink">{welcome.free ? 'E-mail confirmado! Sua foto grátis já está na conta.' : 'E-mail confirmado, mas sem foto grátis.'}</p>
+              <p className="mt-0.5 font-medium">
+                {welcome.free
+                  ? 'Escolha o estilo que quiser e gere.'
+                  : 'A foto grátis já foi usada neste aparelho ou nesta rede. Para gerar, compre créditos a partir de R$\u00a01,50 por foto.'}
+              </p>
+            </div>
+            {!welcome.free && (
+              <Link to="/creditos" className="btn shrink-0 bg-brand text-white hover:bg-brand-deep">
+                Comprar créditos
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setWelcome(null)}
+              aria-label="Fechar aviso"
+              className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-current opacity-60 hover:bg-black/5 hover:opacity-100 sm:static sm:self-start"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-4" aria-hidden>
+                <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
         )}
 
         <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
@@ -356,7 +384,7 @@ export function Studio() {
                 <span className="text-xs text-muted sm:text-right">
                   {user.credits
                     ? `Você tem ${user.credits} ${user.credits === 1 ? 'crédito' : 'créditos'} para ${total} fotos. Tire ${total - user.credits} do pedido ou compre mais.`
-                    : 'Você está sem créditos. Pacotes a partir de R$ 1,50 por foto.'}
+                    : 'Você está sem créditos. Pacotes a partir de R$\u00a01,50 por foto.'}
                 </span>
               </>
             ) : (
