@@ -75,7 +75,7 @@ function Clip({ frames, children }: { frames: Frame[]; children: (frame: number)
         <span className="size-2 rounded-full bg-brand" />
         <span className="size-2 rounded-full bg-sun" />
         <span className="size-2 rounded-full bg-line" />
-        <span className="ml-2 text-[11px] text-muted">retratto · meu estúdio</span>
+        <span className="ml-2 text-[11px] text-muted">retratto · nova foto</span>
       </div>
       <div ref={stage} className="relative aspect-[4/3] bg-[#f5f9fc] p-[5%]">
         {children(shown)}

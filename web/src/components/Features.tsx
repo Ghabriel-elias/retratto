@@ -38,14 +38,14 @@ export function Features() {
           kicker="No celular"
           title="Do celular para o perfil, sem passar pelo computador"
           text="O Retratto foi feito para a tela do celular: tire a selfie, gere as fotos e baixe direto na galeria."
-          points={['Funciona no navegador, sem instalar aplicativo', 'Fotos prontas para LinkedIn, WhatsApp e currículo']}
+          points={['Funciona no navegador, sem instalar aplicativo', 'Baixe em até 72 horas: depois disso as fotos são apagadas']}
           picture={<Phone />}
         />
         <Row
           kicker="Créditos"
           title="Créditos simples, sem pegadinha"
-          text="Cada foto gerada usa 1 crédito. A conta nova ganha 1 foto grátis no estilo que você escolher, e o saldo fica sempre à vista no seu estúdio."
-          points={['1 foto grátis para testar', 'Estilo que falhou não é cobrado']}
+          text="Cada foto gerada usa 1 crédito. Ao confirmar o e-mail, você ganha 1 foto grátis para testar. Depois, é só comprar um pacote por Pix: os créditos entram na hora e não vencem."
+          points={['5 fotos por R$ 10 ou 10 fotos por R$ 15', 'Estilo que falhou não é cobrado: o crédito volta']}
           picture={<Credits />}
         />
       </div>
@@ -121,7 +121,7 @@ function Speed() {
   const finished = done === shots.length
   return (
     <div ref={ref} className="w-full max-w-md">
-      <Window label="meu estúdio · gerando">
+      <Window label="nova foto · gerando">
         <div className="flex items-center gap-4">
           <div className="print w-20 shrink-0 -rotate-3 p-1 pb-1.5">
             <img src={exampleSelfie('joao')} alt="" loading="lazy" />
@@ -167,7 +167,7 @@ function Customize() {
   const outfit = Math.floor(tick / 2) % OUTFITS.length
   return (
     <div ref={ref} className="w-full max-w-md">
-      <Window label="meu estúdio · monte suas fotos">
+      <Window label="nova foto · monte suas fotos">
         <div className="flex gap-4">
           <div className="print w-24 shrink-0 p-1 pb-1.5">
             <img src={examplePhoto('ana', 'linkedin')} alt="" loading="lazy" />
@@ -252,10 +252,10 @@ function Phone() {
       <div className="overflow-hidden rounded-[30px] bg-[#f5f9fc]">
         <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-ink" />
         <div className="flex items-center justify-between px-4 pt-3">
-          <p className="display text-xl">Olá, Ana</p>
-          <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-white">2 créditos</span>
+          <p className="display text-xl">Minhas fotos</p>
+          <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-white">Nova foto</span>
         </div>
-        <p className="px-4 text-[11px] text-muted">Suas fotos</p>
+        <p className="px-4 text-[11px] text-muted">Disponíveis por 72 h</p>
         <div className="grid grid-cols-2 gap-2.5 p-4 pt-2">
           {(['linkedin', 'formatura', '3x4'] as const).map((s) => (
             <div key={s}>
@@ -280,7 +280,8 @@ function Phone() {
 }
 
 const LEDGER: [string, string, number][] = [
-  ['Boas-vindas', 'Conta criada', 5],
+  ['Boas-vindas', 'E-mail confirmado', 1],
+  ['Pacote de 10 fotos', 'Pago com Pix', 10],
   ['LinkedIn, Formatura e 3x4', '3 fotos geradas', -3],
   ['Formatura', 'Estilo falhou, crédito devolvido', 1],
 ]
@@ -291,7 +292,7 @@ function Credits() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-xs text-muted">Saldo</p>
-          <p className="display text-5xl text-brand">3</p>
+          <p className="display text-5xl text-brand">9</p>
         </div>
         <span className="text-sm text-muted">créditos restantes</span>
       </div>

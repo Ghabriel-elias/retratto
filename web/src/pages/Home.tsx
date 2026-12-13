@@ -11,7 +11,7 @@ const FAQ = [
   ['A foto fica parecida comigo?', 'A IA mantém seus traços, tom de pele, barba e cabelo. Com selfies de frente e boa luz o resultado fica melhor. Se algum estilo falhar, o crédito volta para você.'],
   ['O que acontece com as minhas selfies?', 'São usadas só para gerar as fotos e não ficam guardadas. As fotos prontas ficam em Minhas fotos por 72 horas e depois são apagadas.'],
   ['Quais estilos existem?', 'São 15 ocasiões, entre elas LinkedIn, 3x4, formatura, saúde, advocacia, imóveis, beleza, tecnologia, gastronomia e agro. Em cada uma você escolhe o fundo, a roupa e a expressão, o que dá mais de 450 combinações. Sem ideia? O botão Aleatório monta uma para você.'],
-  ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Cada foto gerada usa 1 crédito.'],
+  ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Depois, cada foto usa 1 crédito, e você compra créditos por Pix: 5 fotos por R$ 10 ou 10 fotos por R$ 15. Os créditos não vencem.'],
   ['Serve para RG ou passaporte?', 'Não. A foto 3x4 é para currículo, crachá e cadastros. Documentos oficiais pedem a foto tirada pelo próprio órgão.'],
   ['Quanto tempo demora?', 'De 10 a 30 segundos por pedido. Se ninguém usou o site nos últimos minutos, o primeiro acesso pode levar até um minuto.'],
   ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no menu da sua conta (toque na sua inicial, no topo da página). A conta e todas as fotos são excluídas na hora.'],
@@ -120,7 +120,7 @@ export function Home() {
         <div className="relative overflow-hidden rounded-[28px] bg-brand px-6 py-10 text-white sm:px-12 sm:py-14 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-center lg:gap-10">
           <div>
             <h2 className="display max-w-[16ch] text-[clamp(34px,4.5vw,56px)]">A sua próxima foto de perfil está a uma selfie de distância</h2>
-            <p className="mt-4 max-w-md text-white/85">Crie a conta, envie uma selfie e monte o seu estilo. As 5 primeiras fotos são por nossa conta.</p>
+            <p className="mt-4 max-w-md text-white/85">Crie a conta, confirme o e-mail e ganhe 1 foto grátis no estilo que quiser. Gostou? Pacotes a partir de R$ 1,50 por foto.</p>
             <Link to={cta} className="btn mt-7 bg-white px-7 text-[17px] text-ink shadow-[0_6px_0_var(--color-brand-deep)] hover:bg-brand-soft">
               {user ? 'Nova foto' : 'Criar conta grátis'}
             </Link>
