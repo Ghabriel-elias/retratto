@@ -5,6 +5,7 @@ import { Bone } from '../components/Skeletons'
 import { api, type Package, type Payment, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { brl, creditsLabel } from '../lib/format'
+import { examplePhoto } from '../lib/examples'
 import { CONTACT_EMAIL } from '../lib/legal'
 import { usePlans } from '../lib/queries'
 
@@ -19,21 +20,34 @@ export function Credits() {
   return (
     <div className="bg-[#f5f9fc]">
       <div className="wrap py-10 sm:py-14">
-        <div className="mx-auto max-w-2xl">
-          <h1 className="display text-[clamp(36px,5vw,52px)]">Comprar créditos</h1>
-          <p className="mt-1 text-muted">Cada crédito vira uma foto pronta, no estilo que você escolher. Pagamento por Pix.</p>
-
-          <div className="mt-8 flex items-center justify-between rounded-2xl bg-white px-5 py-4 ring-1 ring-line">
-            <span className="font-medium">Seu saldo</span>
-            {user ? <span className="font-semibold text-brand-deep">{creditsLabel(user.credits)}</span> : <Bone className="h-5 w-24" />}
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="display text-[clamp(36px,5vw,52px)]">Comprar créditos</h1>
+              <p className="mt-1 text-muted">Cada crédito vira uma foto pronta, no estilo que você escolher.</p>
+            </div>
+            <div className="flex items-center gap-3 rounded-full bg-white py-2 pr-4 pl-2 ring-1 ring-line">
+              <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-brand-deep">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4">
+                  <rect x="2.5" y="5" width="15" height="11" rx="2" />
+                  <circle cx="10" cy="10.5" r="2.8" />
+                  <path d="M7 5l1.2-2h3.6L13 5" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className="text-sm text-muted">Seu saldo</span>
+              {user ? <span className="font-semibold text-brand-deep">{creditsLabel(user.credits)}</span> : <Bone className="h-5 w-20" />}
+            </div>
           </div>
 
           {paymentId ? (
             <PixPanel id={paymentId} onReset={() => setParams({}, { replace: true })} />
           ) : plans.isPending || !user ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Bone className="h-36 rounded-2xl" />
-              <Bone className="h-36 rounded-2xl" />
+            <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Bone className="h-80 rounded-3xl" />
+                <Bone className="h-80 rounded-3xl" />
+              </div>
+              <Bone className="h-80 rounded-3xl" />
             </div>
           ) : !plans.data?.available ? (
             <Soon />
@@ -46,6 +60,18 @@ export function Credits() {
   )
 }
 
+const FAN: Record<number, string[]> = {
+  0: ['linkedin', 'formatura', 'casual'],
+  1: ['estudio', 'linkedin', 'saude', 'tecnologia'],
+}
+
+const INCLUDED = [
+  'Qualquer uma das 15 ocasiões, com fundo, roupa e expressão à sua escolha',
+  'Foto em alta resolução, pronta para baixar',
+  'Créditos não vencem',
+  'Reembolso dos créditos não usados em até 7 dias',
+]
+
 function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; onPayment: (p: Payment) => void }) {
   const qc = useQueryClient()
   const [chosen, setChosen] = useState(packages[packages.length - 1]?.id)
@@ -53,6 +79,7 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
   const [error, setError] = useState('')
   const pkg = packages.find((p) => p.id === chosen)
   const base = Math.max(...packages.map((p) => p.price / p.credits))
+  const best = packages.reduce((a, b) => (b.price / b.credits < a.price / a.credits ? b : a), packages[0])
 
   async function buy() {
     if (!pkg) return
@@ -69,63 +96,148 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
   }
 
   return (
-    <div className="mt-4">
-      <div role="radiogroup" aria-label="Pacotes" className="grid gap-3 sm:grid-cols-2">
-        {packages.map((p) => {
-          const each = p.price / p.credits
-          const saving = Math.round((1 - each / base) * 100)
-          const on = p.id === chosen
-          return (
-            <button
-              key={p.id}
-              role="radio"
-              aria-checked={on}
-              onClick={() => setChosen(p.id)}
-              className={`relative rounded-2xl bg-white p-5 text-left transition ${
-                on ? 'ring-2 ring-brand' : 'ring-1 ring-line hover:ring-ink/25'
-              }`}
-            >
-              <span className="flex items-start justify-between gap-3">
-                <span className="display text-4xl leading-none">{p.credits}</span>
-                <span
-                  aria-hidden
-                  className={`grid size-6 shrink-0 place-items-center rounded-full ring-2 transition ${on ? 'bg-brand ring-brand' : 'ring-line'}`}
-                >
-                  {on && <span className="size-2 rounded-full bg-white" />}
+    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div>
+        <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Escolha o pacote</h2>
+        <div role="radiogroup" aria-label="Pacotes" className="mt-3 grid gap-4 sm:grid-cols-2">
+          {packages.map((p, i) => {
+            const each = p.price / p.credits
+            const saving = Math.round((1 - each / base) * 100)
+            const on = p.id === chosen
+            const fan = FAN[i] ?? FAN[0]
+            return (
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={on}
+                onClick={() => setChosen(p.id)}
+                className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white text-left transition ${
+                  on ? 'shadow-[0_18px_40px_-24px_rgb(3_105_161/0.6)] ring-2 ring-brand' : 'ring-1 ring-line hover:ring-ink/25'
+                }`}
+              >
+                <span className={`relative flex h-36 items-end justify-center overflow-hidden transition ${on ? 'bg-brand-soft' : 'bg-[#eef4f9]'}`}>
+                  {fan.map((style, j) => {
+                    const mid = (fan.length - 1) / 2
+                    return (
+                      <span
+                        key={style}
+                        className="print absolute bottom-[-18px] w-[78px]"
+                        style={{
+                          transform: `translateX(${(j - mid) * 46}px) rotate(${(j - mid) * 7}deg)`,
+                          zIndex: 10 - Math.abs(Math.round((j - mid) * 2)),
+                        }}
+                      >
+                        <img src={examplePhoto(j % 2 ? 'joao' : 'ana', style)} alt="" loading="lazy" />
+                      </span>
+                    )
+                  })}
+                  {p.id === best.id && packages.length > 1 && (
+                    <span className="absolute top-3 left-3 z-20 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+                      Melhor custo
+                    </span>
+                  )}
+                  <span
+                    aria-hidden
+                    className={`absolute top-3 right-3 z-20 grid size-6 place-items-center rounded-full ring-2 transition ${on ? 'bg-brand ring-brand' : 'bg-white ring-line'}`}
+                  >
+                    {on && (
+                      <svg viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2.4" className="size-3.5">
+                        <path d="M3.5 8.5l3 3 6-6.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </span>
                 </span>
-              </span>
-              <span className="mt-1 block font-semibold">fotos</span>
-              <span className="mt-4 flex items-end justify-between gap-2">
-                <span>
-                  <span className="block text-2xl font-bold">{brl(p.price)}</span>
-                  <span className="text-sm text-muted">{brl(each)} por foto</span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="flex items-baseline gap-2">
+                    <span className="display text-5xl leading-none">{p.credits}</span>
+                    <span className="text-lg font-semibold">fotos</span>
+                  </span>
+                  <span className="mt-4 flex items-end justify-between gap-2">
+                    <span>
+                      <span className="block text-2xl font-bold">{brl(p.price)}</span>
+                      <span className="text-sm text-muted">{brl(each)} por foto</span>
+                    </span>
+                    {saving > 0 && (
+                      <span className="rounded-full bg-[#fef3c7] px-2.5 py-1 text-xs font-semibold text-[#92400e]">Economize {saving}%</span>
+                    )}
+                  </span>
                 </span>
-                {saving > 0 && (
-                  <span className="rounded-full bg-[#fef3c7] px-2.5 py-1 text-xs font-semibold text-[#92400e]">Economize {saving}%</span>
-                )}
-              </span>
-            </button>
-          )
-        })}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="mt-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6">
+          <h2 className="font-semibold">Em todos os pacotes</h2>
+          <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-[15px] sm:grid-cols-2">
+            {INCLUDED.map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="mt-0.5 size-5 shrink-0 text-brand">
+                  <path d="M5 10.5l3.2 3.2L15 6.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="text-ink/85">{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      {user.email_verified ? (
-        <button disabled={busy || !pkg} onClick={buy} className="btn mt-5 w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
-          <PixIcon />
-          {busy ? 'Gerando o Pix…' : pkg ? `Pagar ${brl(pkg.price)} com Pix` : 'Escolha um pacote'}
-        </button>
-      ) : (
-        <p className="mt-5 rounded-2xl bg-white p-5 text-muted ring-1 ring-line">
-          Confirme seu e-mail antes de comprar.{' '}
-          <Link to="/estudio" className="font-semibold text-brand hover:underline">
-            Confirmar agora
-          </Link>
-        </p>
-      )}
-      {error && <p className="mt-3 text-sm font-medium text-brand-deep">{error}</p>}
-      <p className="mt-4 text-center text-sm text-muted">
-        Os créditos entram na hora em que o Pix é pago e não vencem. Créditos não usados podem ser reembolsados em até 7 dias.
-      </p>
+      <aside className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6 lg:sticky lg:top-24">
+        <h2 className="font-semibold">Resumo</h2>
+        <dl className="mt-4 space-y-2.5 text-[15px]">
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">Pacote</dt>
+            <dd className="font-medium">{pkg ? `${pkg.credits} fotos` : '—'}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">Preço por foto</dt>
+            <dd className="font-medium">{pkg ? brl(pkg.price / pkg.credits) : '—'}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">Saldo depois da compra</dt>
+            <dd className="font-medium">{pkg ? creditsLabel(user.credits + pkg.credits) : '—'}</dd>
+          </div>
+        </dl>
+        <div className="mt-4 flex items-end justify-between border-t border-dashed border-line pt-4">
+          <span className="font-semibold">Total</span>
+          <span className="display text-4xl leading-none">{pkg ? brl(pkg.price) : '—'}</span>
+        </div>
+
+        {user.email_verified ? (
+          <button disabled={busy || !pkg} onClick={buy} className="btn mt-5 w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
+            {busy ? <Spinner /> : <PixIcon />}
+            {busy ? 'Gerando o Pix…' : 'Pagar com Pix'}
+          </button>
+        ) : (
+          <p className="mt-5 rounded-2xl bg-[#f5f9fc] p-4 text-sm text-muted ring-1 ring-line">
+            Confirme seu e-mail antes de comprar.{' '}
+            <Link to="/estudio" className="font-semibold text-brand hover:underline">
+              Confirmar agora
+            </Link>
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 rounded-xl bg-[#fef2f2] px-3 py-2.5 text-sm font-medium text-[#991b1b]">
+            {error}
+          </p>
+        )}
+
+        <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted">
+          <li className="flex items-center gap-2">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4 shrink-0">
+              <rect x="4" y="9" width="12" height="8" rx="1.8" />
+              <path d="M7 9V6.5a3 3 0 016 0V9" />
+            </svg>
+            Pagamento processado pelo Mercado Pago
+          </li>
+          <li className="flex items-center gap-2">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4 shrink-0">
+              <path d="M11 2.5L4.5 11H10l-1 6.5L15.5 9H10l1-6.5z" strokeLinejoin="round" />
+            </svg>
+            Créditos liberados assim que o Pix cai
+          </li>
+        </ul>
+      </aside>
     </div>
   )
 }
@@ -158,7 +270,7 @@ function PixPanel({ id, onReset }: { id: number; onReset: () => void }) {
     )
   }
 
-  if (!payment) return <Bone className="mt-4 h-96 rounded-2xl" />
+  if (!payment) return <Bone className="mx-auto mt-8 h-96 max-w-3xl rounded-3xl" />
 
   if (payment.status === 'approved') {
     return (
@@ -203,38 +315,48 @@ function PixPanel({ id, onReset }: { id: number; onReset: () => void }) {
     setTimeout(() => setCopied(false), 2500)
   }
 
+  const total = PIX_SECONDS
+  const pct = left === null ? 100 : Math.max(0, Math.min(100, (left / total) * 100))
+
   return (
-    <div className="rise mt-4 overflow-hidden rounded-2xl bg-white ring-1 ring-line">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <div className="rise mx-auto mt-8 max-w-3xl overflow-hidden rounded-3xl bg-white ring-1 ring-line">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
         <div>
-          <p className="font-semibold">
-            {payment.credits} fotos · {brl(payment.amount)}
-          </p>
-          <p className="flex items-center gap-2 text-sm text-muted">
+          <p className="flex items-center gap-2 text-sm font-medium text-brand-deep">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-brand" />
             </span>
             Aguardando o pagamento
           </p>
+          <p className="display mt-1 text-3xl">
+            {brl(payment.amount)} <span className="text-lg font-semibold text-muted">· {payment.credits} fotos</span>
+          </p>
         </div>
         {left !== null && (
-          <span className="rounded-full bg-[#f5f9fc] px-3 py-1 font-mono text-sm font-semibold tabular-nums" title="Tempo para pagar">
-            {formatLeft(left)}
-          </span>
+          <div className="text-right">
+            <p className="text-xs text-muted">Expira em</p>
+            <p className="font-mono text-xl font-semibold tabular-nums">{formatLeft(left)}</p>
+          </div>
         )}
       </div>
+      <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-[#eef4f9] sm:mx-7" aria-hidden>
+        <div className="h-full rounded-full bg-brand transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} />
+      </div>
 
-      <div className="grid gap-6 p-5 sm:grid-cols-[220px_1fr] sm:p-6">
+      <div className="grid gap-6 p-5 sm:grid-cols-[240px_1fr] sm:gap-8 sm:p-7">
         {payment.qr_code_base64 && (
-          <img
-            src={`data:image/png;base64,${payment.qr_code_base64}`}
-            alt="QR code do Pix"
-            className="mx-auto size-[220px] rounded-xl ring-1 ring-line"
-          />
+          <div className="mx-auto w-full max-w-[240px]">
+            <div className="rounded-2xl bg-brand-soft p-3">
+              <img src={`data:image/png;base64,${payment.qr_code_base64}`} alt="QR code do Pix" className="aspect-square w-full rounded-xl bg-white p-2" />
+            </div>
+            <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
+              <PixIcon /> Pix · Mercado Pago
+            </p>
+          </div>
         )}
         <div className="flex flex-col">
-          <ol className="space-y-2 text-[15px]">
+          <ol className="space-y-3 text-[15px]">
             {['Abra o app do seu banco e entre em Pix.', 'Escaneie o QR code ou use o Pix copia e cola.', 'Confirme o pagamento. Os créditos entram aqui na hora.'].map(
               (t, i) => (
                 <li key={t} className="flex gap-3">
@@ -245,14 +367,15 @@ function PixPanel({ id, onReset }: { id: number; onReset: () => void }) {
             )}
           </ol>
           {payment.qr_code && (
-            <div className="mt-5">
+            <div className="mt-6">
               <p className="text-sm font-medium text-muted">Pix copia e cola</p>
-              <div className="mt-1.5 flex gap-2">
-                <code className="min-w-0 flex-1 truncate rounded-xl bg-[#f5f9fc] px-3 py-2.5 text-sm ring-1 ring-line">{payment.qr_code}</code>
-                <button onClick={copy} className="btn min-h-10 shrink-0 bg-ink px-4 text-sm text-white hover:bg-black">
-                  {copied ? 'Copiado!' : 'Copiar'}
-                </button>
-              </div>
+              <code className="mt-1.5 block truncate rounded-xl bg-[#f5f9fc] px-3 py-2.5 text-sm ring-1 ring-line">{payment.qr_code}</code>
+              <button
+                onClick={copy}
+                className={`btn mt-2 w-full text-white transition ${copied ? 'bg-[#15803d] hover:bg-[#15803d]' : 'bg-ink hover:bg-black'}`}
+              >
+                {copied ? 'Código copiado!' : 'Copiar código Pix'}
+              </button>
             </div>
           )}
           <button onClick={onReset} className="mt-auto self-start pt-5 text-sm text-muted hover:text-ink hover:underline">
@@ -282,10 +405,17 @@ function Soon() {
 
 function Card({ children, align = 'center' }: { children: ReactNode; align?: 'center' | 'left' }) {
   return (
-    <div className={`rise mt-4 flex flex-col rounded-2xl bg-white p-6 ring-1 ring-line sm:p-8 ${align === 'center' ? 'items-center text-center' : ''}`}>
+    <div className={`rise mx-auto mt-8 flex max-w-2xl flex-col rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 ${align === 'center' ? 'items-center text-center' : ''}`}>
       {children}
     </div>
   )
+}
+
+// Pix codes are valid for 30 minutes (config estudio.pix_minutes).
+const PIX_SECONDS = 30 * 60
+
+function Spinner() {
+  return <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
 }
 
 function PixIcon() {
