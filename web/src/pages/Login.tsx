@@ -181,7 +181,7 @@ export function Login() {
                   <div className="relative">
                     <input
                       id="password"
-                      className="field pr-20 tiny:min-h-[42px]"
+                      className="field pr-12 tiny:min-h-[42px]"
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -192,10 +192,15 @@ export function Login() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 px-4 text-sm font-medium text-muted hover:text-ink"
+                      className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted hover:text-ink"
                       aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                      title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     >
-                      {showPassword ? 'Ocultar' : 'Mostrar'}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-5">
+                        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" strokeLinejoin="round" />
+                        <circle cx="12" cy="12" r="3" />
+                        {showPassword && <path d="M4 20L20 4" strokeLinecap="round" />}
+                      </svg>
                     </button>
                   </div>
                 </div>
