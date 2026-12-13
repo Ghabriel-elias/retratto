@@ -25,6 +25,8 @@ class AuthController extends Controller
 
     public function register(Request $request): JsonResponse
     {
+        // E-mails are stored in lower case, so "Ana@x.com" must count as taken when "ana@x.com" exists.
+        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -34,7 +36,7 @@ class AuthController extends Controller
         // No credits yet: the free photo comes when the e-mail is confirmed.
         $user = User::create([
             'name' => $data['name'],
-            'email' => mb_strtolower($data['email']),
+            'email' => $data['email'],
             'password' => $data['password'],
             'credits' => 0,
         ]);
@@ -66,14 +68,25 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['credential' => 'Não foi possível entrar com o Google.']);
         }
 
+        $email = mb_strtolower($claims['email']);
         $user = User::where('google_id', $claims['sub'])->first()
-            ?? User::where('email', $claims['email'])->first()
-            ?? new User(['name' => $claims['name'], 'email' => $claims['email'], 'credits' => 0]);
+            ?? User::where('email', $email)->first()
+            ?? new User(['name' => $claims['name'], 'email' => $email, 'credits' => 0]);
+
+        // An account made with this e-mail but never confirmed may not be the owner's: someone else could have
+        // signed up with it. Google proves who owns the address, so that password and its sessions stop working.
+        $unconfirmed = $user->exists && ! $user->email_verified_at;
+        if ($unconfirmed) {
+            $user->password = null;
+        }
 
         // Google has already confirmed the e-mail, so this also counts as confirming it here.
         $user->google_id ??= $claims['sub'];
         $user->email_verified_at ??= now();
         $user->save();
+        if ($unconfirmed) {
+            $user->tokens()->delete();
+        }
 
         return $this->tokenResponse($user, 200, ['free_photo' => FreePhoto::grant($user, $request)]);
     }

@@ -207,4 +207,43 @@ class AuthTest extends TestCase
         $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $code, 'password' => 'nova12345'])
             ->assertStatus(422)->assertJsonPath('errors.code.0', 'Esse código expirou. Peça um novo.');
     }
+
+    public function test_register_rejects_an_email_taken_in_another_case(): void
+    {
+        Mail::fake();
+        User::factory()->create(['email' => 'ana@example.com']);
+
+        $this->postJson('/api/register', ['name' => 'Ana', 'email' => ' Ana@EXAMPLE.com ', 'password' => 'segredo123'])
+            ->assertStatus(422)->assertJsonPath('errors.email.0', 'Já existe uma conta com este e-mail.');
+    }
+
+    public function test_limits_of_different_routes_do_not_share_one_counter(): void
+    {
+        Mail::fake();
+        User::factory()->create(['email' => 'ana@example.com', 'password' => 'segredo123']);
+
+        // A few wrong passwords must not block "Esqueci minha senha" (its own limit is 3 per 10 minutes).
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['email' => 'ana@example.com', 'password' => 'errada000'])->assertStatus(422);
+        }
+        $this->postJson('/api/password/forgot', ['email' => 'ana@example.com'])->assertOk();
+    }
+
+    public function test_google_shuts_out_whoever_signed_up_with_the_email_without_confirming_it(): void
+    {
+        Mail::fake();
+        config(['services.google.client_id' => 'client-123']);
+        $squatter = $this->postJson('/api/register', ['name' => 'Outro', 'email' => 'bia@gmail.com', 'password' => 'segredo123'])->json('token');
+        Http::fake(['oauth2.googleapis.com/*' => Http::response([
+            'aud' => 'client-123', 'iss' => 'accounts.google.com', 'email_verified' => 'true',
+            'exp' => (string) (time() + 600), 'sub' => 'g-1', 'email' => 'Bia@gmail.com', 'name' => 'Bia',
+        ])]);
+
+        $this->postJson('/api/auth/google', ['credential' => 'x'])->assertOk();
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($squatter)->getJson('/api/me')->assertUnauthorized();
+        $this->postJson('/api/login', ['email' => 'bia@gmail.com', 'password' => 'segredo123'])->assertStatus(422);
+        $this->assertSame(1, User::count());
+    }
 }

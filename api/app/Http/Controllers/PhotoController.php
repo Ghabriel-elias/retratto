@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class PhotoController extends Controller
 {
@@ -71,38 +72,46 @@ class PhotoController extends Controller
             return response()->json(['message' => 'Créditos insuficientes.'], 402);
         }
 
-        $selfies = array_map(fn ($file) => [
-            'mime' => $file->getMimeType(),
-            'data' => $file->get(),
-        ], $data['selfies']);
-
-        $identity = config('estudio.identity_prompt');
-        // Keyed "p0", "p1"... so two identical combinations stay separate requests.
-        $prompts = [];
-        foreach ($items as $i => $item) {
-            $prompts["p$i"] = $item['prompt'].' '.$identity;
-        }
-
-        $results = $gemini->generate($selfies, $prompts);
-
         $created = [];
         $failed = [];
-        foreach ($items as $i => $item) {
-            $image = $results["p$i"] ?? null;
-            if (! $image) {
-                $failed[] = $item['label'];
+        // Anything that goes wrong from here on gives back the credits of the photos that were not made.
+        try {
+            $selfies = array_map(fn ($file) => [
+                'mime' => $file->getMimeType(),
+                'data' => $file->get(),
+            ], $data['selfies']);
 
-                continue;
+            $identity = config('estudio.identity_prompt');
+            // Keyed "p0", "p1"... so two identical combinations stay separate requests.
+            $prompts = [];
+            foreach ($items as $i => $item) {
+                $prompts["p$i"] = $item['prompt'].' '.$identity;
             }
-            $created[] = $user->photos()->create([
-                'style' => $item['key'],
-                'mime' => $image['mime'],
-                'image_base64' => $image['base64'],
-            ]);
+
+            $results = $gemini->generate($selfies, $prompts);
+
+            foreach ($items as $i => $item) {
+                $image = $results["p$i"] ?? null;
+                if (! $image) {
+                    $failed[] = $item['label'];
+
+                    continue;
+                }
+                $created[] = $user->photos()->create([
+                    'style' => $item['key'],
+                    'mime' => $image['mime'],
+                    'image_base64' => $image['base64'],
+                ]);
+            }
+        } catch (Throwable $e) {
+            report($e);
+            // As many labels as photos missing, so the screen shows the right number of failures.
+            $failed = array_slice(array_column($items, 'label'), count($created));
         }
 
-        if ($failed) {
-            User::whereKey($user->id)->increment('credits', count($failed));
+        $refund = $count - count($created);
+        if ($refund > 0) {
+            User::whereKey($user->id)->increment('credits', $refund);
         }
 
         if ($created) {
@@ -113,6 +122,7 @@ class PhotoController extends Controller
         }
 
         return response()->json([
+            'message' => $created ? null : 'Não conseguimos gerar as fotos agora. Seus créditos foram devolvidos; tente de novo em alguns minutos.',
             'photos' => array_map(fn (Photo $p) => $p->toPublicArray(), $created),
             'failed' => $failed,
             'user' => $user->fresh()->toPublicArray(),

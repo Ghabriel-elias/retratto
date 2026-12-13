@@ -229,4 +229,23 @@ class PhotoTest extends TestCase
             }
         }
     }
+
+    public function test_when_every_photo_fails_the_answer_says_the_credits_came_back(): void
+    {
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'boom']], 500)]);
+        $user = User::factory()->create(['credits' => 2]);
+
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(502)
+            ->assertJsonPath('message', 'Não conseguimos gerar as fotos agora. Seus créditos foram devolvidos; tente de novo em alguns minutos.');
+        $this->assertSame(2, $user->fresh()->credits);
+    }
+
+    public function test_credits_come_back_when_generation_breaks_unexpectedly(): void
+    {
+        config(['services.gemini.key' => null]);
+        $user = User::factory()->create(['credits' => 3]);
+
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(502)->assertJsonCount(2, 'failed');
+        $this->assertSame(3, $user->fresh()->credits);
+    }
 }

@@ -37,14 +37,22 @@ class FreePhoto
             return false;
         }
 
-        DB::transaction(function () use ($user, $email, $ip, $device) {
-            $user->forceFill(['free_photo_at' => now()]);
-            $user->credits += config('estudio.free_credits');
-            $user->save();
-            FreeGrant::create(['user_id' => $user->id, 'email_hash' => $email, 'ip_hash' => $ip, 'device_hash' => $device]);
-        });
+        // One statement marks the photo as given and adds the credit, so two requests at the same moment can't both
+        // grant it, and a payment credited meanwhile isn't overwritten.
+        $granted = DB::transaction(function () use ($user, $email, $ip, $device) {
+            $updated = User::whereKey($user->id)->whereNull('free_photo_at')->update([
+                'free_photo_at' => now(),
+                'credits' => DB::raw('credits + '.(int) config('estudio.free_credits')),
+            ]);
+            if ($updated) {
+                FreeGrant::create(['user_id' => $user->id, 'email_hash' => $email, 'ip_hash' => $ip, 'device_hash' => $device]);
+            }
 
-        return true;
+            return (bool) $updated;
+        });
+        $user->refresh();
+
+        return $granted;
     }
 
     private static function device(Request $request): ?string

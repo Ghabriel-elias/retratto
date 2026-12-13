@@ -27,11 +27,13 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // The site shows these messages as they are, so the framework's English defaults are replaced here.
-        $exceptions->render(fn (ThrottleRequestsException $e) => response()->json(
-            ['message' => 'Muitas tentativas seguidas. Espere um minuto e tente de novo.'],
-            429,
-            $e->getHeaders(),
-        ));
+        // Says how long to wait: one minute for most limits, up to ten for "reenviar código" and "esqueci minha senha".
+        $exceptions->render(function (ThrottleRequestsException $e) {
+            $minutes = max(1, (int) ceil(((int) ($e->getHeaders()['Retry-After'] ?? 60)) / 60));
+            $wait = $minutes === 1 ? 'um minuto' : "$minutes minutos";
+
+            return response()->json(['message' => "Muitas tentativas seguidas. Espere $wait e tente de novo."], 429, $e->getHeaders());
+        });
         $exceptions->render(fn (AuthenticationException $e) => response()->json(
             ['message' => 'Sua sessão expirou. Entre de novo.'],
             401,

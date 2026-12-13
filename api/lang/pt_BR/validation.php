@@ -29,7 +29,7 @@ return [
     'file' => ':Attribute precisa ser um arquivo.',
     'filled' => 'Preencha :attribute.',
     'image' => ':Attribute precisa ser uma imagem.',
-    'in' => ':Attribute escolhido não é válido.',
+    'in' => 'Escolha uma opção válida para :attribute.',
     'integer' => ':Attribute precisa ser um número inteiro.',
     'max' => [
         'array' => ':Attribute pode ter no máximo :max itens.',
@@ -45,7 +45,7 @@ return [
         'numeric' => ':Attribute precisa ser pelo menos :min.',
         'string' => ':Attribute precisa ter pelo menos :min caracteres.',
     ],
-    'not_in' => ':Attribute escolhido não é válido.',
+    'not_in' => 'Escolha uma opção válida para :attribute.',
     'numeric' => ':Attribute precisa ser um número.',
     'password' => [
         'letters' => ':Attribute precisa ter pelo menos uma letra.',
@@ -102,5 +102,10 @@ return [
         'selfies' => 'as selfies',
         'styles' => 'as fotos',
         'consent' => 'a autorização',
+        'styles.*.occasion' => 'a ocasião',
+        'styles.*.background' => 'o fundo',
+        'styles.*.outfit' => 'a roupa',
+        'styles.*.expression' => 'a expressão',
+        'selfies.*' => 'a selfie',
     ],
 ];
