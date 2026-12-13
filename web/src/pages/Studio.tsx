@@ -17,18 +17,48 @@ const MAX_SELFIES = 3
 type Item = Choice & { key: number; qty: number; rolls?: number }
 const totalOf = (list: Item[]) => list.reduce((n, it) => n + it.qty, 0)
 
+// The order survives a trip to "Comprar créditos" and back: the items are kept on this device (per account),
+// the selfies and the consent only in memory, so they are gone when the tab closes.
+const orderKey = (userId: number) => `retratto.pedido.${userId}`
+let draft: { userId: number; selfies: File[]; consent: boolean } | null = null
+
+function savedItems(userId: number): Item[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(orderKey(userId)) ?? '[]')
+    return Array.isArray(list) ? list : []
+  } catch {
+    return []
+  }
+}
+
 export function Studio() {
   const { user, loading, setUser } = useAuth()
   const { data: catalog } = useStyles(Boolean(user))
   const addPhotos = useAddPhotos()
   const deletePhoto = useDeletePhoto()
   const [selfies, setSelfies] = useState<File[]>([])
+  const [tooMany, setTooMany] = useState<{ picked: number; room: number } | null>(null)
   const [items, setItems] = useState<Item[]>([])
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState<string[]>([])
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const [revealOpen, setRevealOpen] = useState(false)
   const [welcome, setWelcome] = useState<{ free: boolean } | null>(null)
+
+  // Brings the saved order back as soon as the account is known (during render, so the empty order never shows).
+  const [restoredFor, setRestoredFor] = useState<number | null>(null)
+  if (user && restoredFor !== user.id) {
+    setRestoredFor(user.id)
+    setItems(savedItems(user.id))
+    setSelfies(draft?.userId === user.id ? draft.selfies : [])
+    setConsent(draft?.userId === user.id ? draft.consent : false)
+  }
+  useEffect(() => {
+    if (!user || restoredFor !== user.id) return
+    if (items.length) localStorage.setItem(orderKey(user.id), JSON.stringify(items))
+    else localStorage.removeItem(orderKey(user.id))
+    draft = { userId: user.id, selfies, consent }
+  }, [user, restoredFor, items, selfies, consent])
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
@@ -84,6 +114,9 @@ export function Studio() {
     // Copy now: the input is cleared right after this call, which empties the live FileList
     // before React runs the updater below.
     const picked = Array.from(files)
+    // The phone's gallery can't be told how many to allow, so extra picks are dropped here, with a note saying so.
+    const room = MAX_SELFIES - selfies.length
+    setTooMany(picked.length > room ? { picked: picked.length, room } : null)
     setSelfies((cur) => [...cur, ...picked].slice(0, MAX_SELFIES))
   }
 
@@ -225,7 +258,10 @@ export function Studio() {
                     <img src={src} alt={`Selfie ${i + 1}`} />
                   </div>
                   <button
-                    onClick={() => setSelfies((cur) => cur.filter((_, j) => j !== i))}
+                    onClick={() => {
+                      setSelfies((cur) => cur.filter((_, j) => j !== i))
+                      setTooMany(null)
+                    }}
                     className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-ink text-sm text-white hover:bg-brand"
                     aria-label={`Remover selfie ${i + 1}`}
                   >
@@ -242,7 +278,7 @@ export function Studio() {
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    multiple
+                    multiple={MAX_SELFIES - selfies.length > 1}
                     className="sr-only"
                     onChange={(e) => {
                       addSelfies(e.target.files)
@@ -252,6 +288,13 @@ export function Studio() {
                 </label>
               )}
             </div>
+            {tooMany && (
+              <p role="status" className="mt-3 rounded-xl bg-[#fff7e6] px-3 py-2 text-sm font-medium text-[#7a4a00]">
+                O limite é de {MAX_SELFIES} selfies. Você escolheu {tooMany.picked}
+                {tooMany.room < MAX_SELFIES ? ` e só cabia${tooMany.room === 1 ? '' : 'm'} mais ${tooMany.room}` : ''}, então ficamos com{' '}
+                {tooMany.room === 1 ? 'a primeira' : 'as primeiras'}. Toque no ✕ para trocar.
+              </p>
+            )}
           </Panel>
 
           <Panel
