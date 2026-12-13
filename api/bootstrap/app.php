@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // This app is only an API: there is no login page to send a guest to, so a request without a valid token gets
+        // the JSON 401 even when it does not ask for JSON (bots, link previews), instead of a 500 looking for one.
+        $middleware->redirectGuestsTo(fn () => null);
+
         // The host's load balancer terminates HTTPS; trust it so rate limits see the real client IP.
         // Requests arrive as visitor → Cloudflare → Render's internal proxy → app. Trusting exactly those two layers makes
         // request()->ip() the visitor's address (the free photo's one-per-network rule depends on it); with '*' only the

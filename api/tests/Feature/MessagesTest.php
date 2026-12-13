@@ -25,4 +25,9 @@ class MessagesTest extends TestCase
 
         $this->getJson('/api/me')->assertStatus(401)->assertJsonPath('message', 'Sua sessão expirou. Entre de novo.');
     }
+
+    public function test_a_guest_gets_a_401_even_without_asking_for_json(): void
+    {
+        $this->get('/api/me')->assertUnauthorized()->assertJsonPath('message', 'Sua sessão expirou. Entre de novo.');
+    }
 }
