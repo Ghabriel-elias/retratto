@@ -13,9 +13,9 @@ export function Features() {
       <div className="mt-12 space-y-16 sm:space-y-24">
         <Row
           kicker="Velocidade"
-          title="Uma selfie entra, três retratos saem em segundos"
-          text="Envie a selfie, monte as fotos e acompanhe as fotos sendo reveladas na tela. Nada de agendar, se arrumar ou esperar a edição."
-          points={['De 10 a 30 segundos por pedido', 'Até 3 selfies para a IA conhecer melhor o seu rosto']}
+          title="Da selfie ao retrato em segundos"
+          text="Envie a selfie, escolha os estilos e veja cada foto sendo revelada na tela. Nada de agendar, se arrumar ou esperar a edição."
+          points={['De 10 a 30 segundos por pedido', 'Até 3 fotos por pedido, cada uma usa 1 crédito', 'Até 3 selfies para a IA conhecer melhor o seu rosto']}
           picture={<Speed />}
         />
         <Row
