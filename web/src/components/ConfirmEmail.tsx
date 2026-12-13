@@ -151,20 +151,18 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
           ) : null}
         </div>
 
-        <div className="mt-4 border-t border-line pt-5 short:mt-3 short:pt-4">
-          <p className="text-sm text-muted">Não recebeu o código?</p>
+        <div className="mt-4 short:mt-3">
+          {/* Same secondary button as the rest of the site ("Ver minhas fotos", "Escolher outro pacote"). */}
           <button
             type="button"
             onClick={resend}
             disabled={sending || wait > 0}
-            className="btn mt-2 min-h-10 bg-white px-5 text-sm text-brand ring-1 ring-line hover:ring-brand/40 disabled:cursor-default disabled:text-muted disabled:hover:ring-line"
+            className="btn w-full bg-white text-ink ring-1 ring-line hover:ring-ink/30 disabled:cursor-default disabled:text-muted disabled:hover:ring-line"
           >
             {sending ? (
-              <>
-                <Spinner label="Enviando" /> Enviando
-              </>
+              <Spinner label="Enviando" />
             ) : wait > 0 ? (
-              <span className="tabular-nums">Reenviar em {wait} s</span>
+              <span className="tabular-nums">Reenviar código em {wait} s</span>
             ) : (
               'Reenviar código'
             )}
