@@ -108,6 +108,9 @@ class PhotoController extends Controller
         if ($created) {
             UsageAlerts::afterGeneration(Photo::createdToday()->count());
         }
+        if ($gemini->lastError) {
+            UsageAlerts::aiFailing($gemini->lastError['status'], $gemini->lastError['message']);
+        }
 
         return response()->json([
             'photos' => array_map(fn (Photo $p) => $p->toPublicArray(), $created),

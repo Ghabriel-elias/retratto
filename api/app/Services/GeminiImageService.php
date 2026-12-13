@@ -19,8 +19,12 @@ class GeminiImageService
      * @param  array<string, string>  $prompts  keyed by style
      * @return array<string, array{mime: string, base64: string}|null> null when that style failed
      */
+    /** The last error Gemini itself returned (out of balance, bad key, outage), for the owner alert. */
+    public ?array $lastError = null;
+
     public function generate(array $selfies, array $prompts): array
     {
+        $this->lastError = null;
         $key = config('services.gemini.key');
         if (! $key) {
             throw new RuntimeException('GEMINI_API_KEY is not configured.');
@@ -59,12 +63,18 @@ class GeminiImageService
     private function extractImage(string $style, mixed $response): ?array
     {
         if (! $response instanceof Response) {
-            Log::warning('Gemini request failed', ['style' => $style, 'error' => $response instanceof \Throwable ? $response->getMessage() : 'no response']);
+            $message = $response instanceof \Throwable ? $response->getMessage() : 'no response';
+            Log::warning('Gemini request failed', ['style' => $style, 'error' => $message]);
+            $this->lastError = ['status' => 0, 'message' => mb_substr($message, 0, 300)];
 
             return null;
         }
         if ($response->failed()) {
             Log::warning('Gemini returned an error', ['style' => $style, 'status' => $response->status(), 'body' => mb_substr($response->body(), 0, 500)]);
+            $this->lastError = [
+                'status' => $response->status(),
+                'message' => mb_substr((string) ($response->json('error.message') ?? $response->body()), 0, 300),
+            ];
 
             return null;
         }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AiAlert;
 use App\Mail\UsageAlert;
 use App\Models\Photo;
 use App\Models\User;
@@ -108,6 +109,21 @@ class PhotoTest extends TestCase
         $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(429);
 
         Mail::assertSent(UsageAlert::class, fn (UsageAlert $m) => $m->blocked);
+    }
+
+    public function test_emails_once_a_day_when_gemini_refuses(): void
+    {
+        Mail::fake();
+        config(['estudio.alert_email' => 'owner@example.com']);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['code' => 429, 'message' => 'Your prepayment credits are depleted.']], 429)]);
+        $user = User::factory()->create(['credits' => 5]);
+
+        $this->generate($user, [['occasion' => 'linkedin']])->assertStatus(502);
+        $this->generate($user, [['occasion' => 'casual']])->assertStatus(502);
+
+        Mail::assertSent(AiAlert::class, fn (AiAlert $m) => $m->status === 429 && str_contains($m->detail, 'depleted'));
+        Mail::assertSentCount(1);
+        $this->assertSame(5, $user->fresh()->credits);
     }
 
     public function test_daily_limit_protects_budget(): void
