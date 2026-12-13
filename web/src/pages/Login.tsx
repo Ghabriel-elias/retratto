@@ -213,11 +213,11 @@ export function Login() {
               {creating && (
                 <p className="mt-4 text-center text-xs text-muted short:mt-3 tiny:mt-2">
                   Ao criar a conta, você concorda com os{' '}
-                  <Link to="/termos" className="underline hover:text-brand">
+                  <Link to="/termos" className="font-bold text-brand hover:underline">
                     termos de uso
                   </Link>{' '}
                   e a{' '}
-                  <Link to="/privacidade" className="underline hover:text-brand">
+                  <Link to="/privacidade" className="font-bold text-brand hover:underline">
                     política de privacidade
                   </Link>
                   .

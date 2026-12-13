@@ -341,7 +341,7 @@ export function Studio() {
             <span>
               Autorizo o uso das minhas selfies só para gerar estas fotos, incluindo o envio ao Google, que faz a geração. As selfies não ficam
               guardadas e as fotos são apagadas em 48 horas.{' '}
-              <Link to="/privacidade" className="font-medium text-brand hover:underline">
+              <Link to="/privacidade" className="font-bold text-brand hover:underline">
                 Política de privacidade
               </Link>
             </span>
