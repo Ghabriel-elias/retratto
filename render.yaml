@@ -41,17 +41,18 @@ services:
         value: "1"
       - key: FREE_IP_DAYS
         value: "30"
+      # E-mail goes out through Resend's HTTPS API: Render's free plan blocks SMTP ports.
+      # The domain retratto.com.br is verified in Resend (DKIM/SPF records at Registro.br).
       - key: MAIL_MAILER
-        value: smtp
-      - key: MAIL_HOST
-        value: smtp.gmail.com
-      - key: MAIL_PORT
-        value: "587"
-      - key: MAIL_USERNAME
-        value: contato.retratto@gmail.com
-      - key: MAIL_PASSWORD
+        value: resend
+      - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM_ADDRESS
+        value: contato@retratto.com.br
+      # There is no inbox at retratto.com.br: replies and owner alerts go to the Gmail account.
+      - key: MAIL_REPLY_TO_ADDRESS
+        value: contato.retratto@gmail.com
+      - key: ALERT_EMAIL
         value: contato.retratto@gmail.com
       - key: MAIL_FROM_NAME
         value: Retratto
