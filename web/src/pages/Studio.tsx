@@ -163,6 +163,11 @@ export function Studio() {
     setBusy(labels)
     setReveal({ phase: 'working', labels })
     setRevealOpen(true)
+    // The order is on its way: drop the saved copy now, so leaving the page during the wait and coming back
+    // doesn't bring it back ready to be paid again. If it fails, it is saved again below.
+    const key = orderKey(user!.id)
+    const sent = items
+    localStorage.removeItem(key)
     try {
       const r = await api.generate(
         selfies,
@@ -173,6 +178,7 @@ export function Studio() {
       setItems([])
       setReveal({ phase: 'done', photos: r.photos, failed: r.failed })
     } catch (e) {
+      localStorage.setItem(key, JSON.stringify(sent))
       setReveal({ phase: 'error', text: (e as Error).message })
       setRevealOpen(true)
     } finally {

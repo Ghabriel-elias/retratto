@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { api, tokenStore, type User } from './api'
+import { api, tokenStore, type ApiError, type User } from './api'
 import { queryClient } from './queries'
 
 type AuthState = {
@@ -18,11 +18,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!tokenStore.get()) return
-    api
-      .me()
-      .then((r) => setUser(r.user))
-      .catch(() => tokenStore.clear())
-      .finally(() => setLoading(false))
+    // Only a rejected token signs out. No signal or the API still waking up gets two more tries a few seconds
+    // apart (the page keeps its loading state meanwhile), and the session is never thrown away for it.
+    const load = async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          setUser((await api.me()).user)
+          return
+        } catch (e) {
+          if ((e as ApiError).status === 401) return tokenStore.clear()
+          await new Promise((r) => setTimeout(r, 3000))
+        }
+      }
+    }
+    load().finally(() => setLoading(false))
   }, [])
 
   // Coming back to the tab reloads the account, so a balance changed elsewhere (a Pix paid on the phone,

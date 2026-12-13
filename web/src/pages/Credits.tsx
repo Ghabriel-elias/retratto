@@ -311,7 +311,7 @@ function PixPanel({ id, onReset }: { id: number; onReset: () => void }) {
     return (
       <Card>
         <p className="text-xl font-semibold">{payment.status === 'pending' || payment.status === 'expired' ? 'Este Pix expirou' : 'O pagamento não foi concluído'}</p>
-        <p className="mt-1 text-muted">Nenhum valor foi cobrado. Gere um novo Pix para continuar.</p>
+        <p className="mt-1 text-muted">Gere um novo Pix para continuar. Se você pagou agora há pouco, os créditos entram sozinhos em instantes.</p>
         <button onClick={onReset} className="btn mt-6 bg-brand text-white hover:bg-brand-deep">
           Gerar outro Pix
         </button>
@@ -401,7 +401,7 @@ function PixPanel({ id, onReset }: { id: number; onReset: () => void }) {
 function Soon() {
   return (
     <Card align="left">
-      <span className="inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold tracking-wide text-brand-deep uppercase">Em breve</span>
+      <span className="inline-flex self-start rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold tracking-wide text-brand-deep uppercase">Em breve</span>
       <p className="mt-3 text-xl font-semibold">Compra por Pix chegando</p>
       <p className="mt-1 text-muted">
         Estamos terminando o pagamento por Pix. Enquanto isso, se quiser mais créditos, escreva para{' '}

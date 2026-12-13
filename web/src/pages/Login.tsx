@@ -268,12 +268,16 @@ export function Login() {
                     {creating ? 'Já tem conta?' : 'Não tem conta?'}{' '}
                     <button
                       type="button"
+                      disabled={busy}
                       onClick={() => {
+                        // A new screen starts clean: the login password must not end up as the new account's password.
                         setMode(creating ? 'entrar' : 'criar')
                         setStep(1)
+                        setPassword('')
+                        setConfirm('')
                         setError('')
                       }}
-                      className="font-bold text-brand hover:underline"
+                      className="font-bold text-brand hover:underline disabled:opacity-50"
                     >
                       {creating ? 'Entrar' : 'Criar conta grátis'}
                     </button>

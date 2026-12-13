@@ -189,10 +189,14 @@ export function RevealDialog({
       </>
     )
   } else {
-    const text = reveal.phase === 'error' ? reveal.text : `Não deu para revelar ${reveal.failed.join(', ')}.`
+    // An error already says what happened (and whether the credits came back); only "every photo failed" adds the advice.
+    const text =
+      reveal.phase === 'error'
+        ? reveal.text
+        : `Não deu para revelar ${reveal.failed.join(', ')}. Os créditos voltaram para você. Tente de novo com outra selfie, de frente e com boa luz.`
     body = (
       <Heading id={titleId} title="Não deu para revelar desta vez">
-        {text} Os créditos voltaram para você. Tente de novo com outra selfie, de frente e com boa luz.
+        {text}
       </Heading>
     )
   }
