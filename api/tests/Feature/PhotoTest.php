@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\UsageAlert;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PhotoTest extends TestCase
@@ -78,6 +80,34 @@ class PhotoTest extends TestCase
             'selfies' => [UploadedFile::fake()->image('selfie.jpg')],
             'styles' => [['occasion' => 'nope']],
         ])->assertStatus(422)->assertJsonValidationErrors(['styles.0.occasion', 'consent']);
+    }
+
+    public function test_emails_once_when_the_day_passes_80_percent_of_the_limit(): void
+    {
+        Mail::fake();
+        $this->fakeGemini();
+        config(['estudio.daily_limit' => 5, 'estudio.alert_email' => 'owner@example.com']);
+        $user = User::factory()->create(['credits' => 10]);
+
+        $this->generate($user, array_fill(0, 3, ['occasion' => 'linkedin']))->assertCreated();
+        Mail::assertNothingSent();
+
+        $this->generate($user, [['occasion' => 'linkedin']])->assertCreated();
+        Mail::assertSent(UsageAlert::class, fn (UsageAlert $m) => $m->hasTo('owner@example.com') && $m->used === 4 && ! $m->blocked);
+
+        $this->generate($user, [['occasion' => 'linkedin']])->assertCreated();
+        Mail::assertSentCount(1);
+    }
+
+    public function test_emails_when_an_order_is_turned_away_by_the_limit(): void
+    {
+        Mail::fake();
+        config(['estudio.daily_limit' => 1, 'estudio.alert_email' => 'owner@example.com']);
+        $user = User::factory()->create(['credits' => 5]);
+
+        $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(429);
+
+        Mail::assertSent(UsageAlert::class, fn (UsageAlert $m) => $m->blocked);
     }
 
     public function test_daily_limit_protects_budget(): void

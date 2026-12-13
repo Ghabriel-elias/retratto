@@ -6,6 +6,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Services\GeminiImageService;
 use App\Support\Styles;
+use App\Support\UsageAlerts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -57,7 +58,10 @@ class PhotoController extends Controller
         $user = $request->user();
         $count = count($items);
 
-        if (Photo::createdToday()->count() + $count > config('estudio.daily_limit')) {
+        $usedToday = Photo::createdToday()->count();
+        if ($usedToday + $count > config('estudio.daily_limit')) {
+            UsageAlerts::blocked($usedToday);
+
             return response()->json(['message' => 'Limite de fotos do dia atingido. Tente amanhã.'], 429);
         }
 
@@ -99,6 +103,10 @@ class PhotoController extends Controller
 
         if ($failed) {
             User::whereKey($user->id)->increment('credits', count($failed));
+        }
+
+        if ($created) {
+            UsageAlerts::afterGeneration(Photo::createdToday()->count());
         }
 
         return response()->json([

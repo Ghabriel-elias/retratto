@@ -15,6 +15,9 @@ return [
     // Safety cap on photos generated per day across all users, to protect the AI budget.
     'daily_limit' => (int) env('DAILY_GENERATION_LIMIT', 60),
 
+    // Who gets an e-mail when the day passes 80% of that limit or an order is turned away by it.
+    'alert_email' => env('ALERT_EMAIL', env('MAIL_FROM_ADDRESS')),
+
     // Generated photos are deleted after this many hours (LGPD: keep personal data only as long as needed).
     'retention_hours' => (int) env('PHOTO_RETENTION_HOURS', 48),
 
