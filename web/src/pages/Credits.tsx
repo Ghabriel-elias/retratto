@@ -20,14 +20,14 @@ export function Credits() {
 
   return (
     <div className="bg-[#f5f9fc]">
-      <div className="wrap py-10 sm:py-14">
+      <div className="wrap py-8 sm:py-10 short:py-6 max-sm:short:py-4">
         <div className="mx-auto max-w-5xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-center justify-between gap-3 sm:items-end sm:gap-4">
             <div>
-              <h1 className="display text-[clamp(36px,5vw,52px)]">Comprar créditos</h1>
-              <p className="mt-1 text-muted">Cada crédito vira uma foto pronta, no estilo que você escolher.</p>
+              <h1 className="display text-[clamp(34px,4.5vw,48px)] short:text-[clamp(30px,4vw,40px)] max-sm:text-[28px]">Comprar créditos</h1>
+              <p className="mt-1 text-muted max-sm:hidden">Cada crédito vira uma foto pronta, no estilo que você escolher.</p>
             </div>
-            <div className="flex items-center gap-3 rounded-full bg-white py-2 pr-4 pl-2 ring-1 ring-line">
+            <div className="flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pr-3.5 pl-1.5 ring-1 ring-line sm:gap-3 sm:py-2 sm:pr-4 sm:pl-2">
               <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-brand-deep">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4">
                   <rect x="2.5" y="5" width="15" height="11" rx="2" />
@@ -35,7 +35,7 @@ export function Credits() {
                   <path d="M7 5l1.2-2h3.6L13 5" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span className="text-sm text-muted">Seu saldo</span>
+              <span className="text-sm text-muted max-sm:sr-only">Seu saldo</span>
               {user ? <span className="font-semibold text-brand-deep">{creditsLabel(user.credits)}</span> : <Bone className="h-5 w-20" />}
             </div>
           </div>
@@ -97,10 +97,10 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
   }
 
   return (
-    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px] short:mt-5">
       <div>
         <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Escolha o pacote</h2>
-        <div role="radiogroup" aria-label="Pacotes" className="mt-3 grid gap-4 sm:grid-cols-2">
+        <div role="radiogroup" aria-label="Pacotes" className="mt-3 grid grid-cols-2 gap-3 sm:gap-4">
           {packages.map((p, i) => {
             const each = p.price / p.credits
             const saving = Math.round((1 - each / base) * 100)
@@ -116,13 +116,13 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
                   on ? 'shadow-[0_18px_40px_-24px_rgb(3_105_161/0.6)] ring-2 ring-brand' : 'ring-1 ring-line hover:ring-ink/25'
                 }`}
               >
-                <span className={`relative flex h-36 items-end justify-center overflow-hidden transition ${on ? 'bg-brand-soft' : 'bg-[#eef4f9]'}`}>
+                <span className={`relative flex h-32 items-end justify-center overflow-hidden transition short:h-24 max-sm:h-16 max-sm:short:h-11 ${on ? 'bg-brand-soft' : 'bg-[#eef4f9]'}`}>
                   {fan.map((style, j) => {
                     const mid = (fan.length - 1) / 2
                     return (
                       <span
                         key={style}
-                        className="print absolute bottom-[-18px] w-[78px]"
+                        className="print absolute bottom-[-18px] w-[72px] short:w-[60px] max-sm:short:hidden"
                         style={{
                           transform: `translateX(${(j - mid) * 46}px) rotate(${(j - mid) * 7}deg)`,
                           zIndex: 10 - Math.abs(Math.round((j - mid) * 2)),
@@ -148,14 +148,14 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
                     )}
                   </span>
                 </span>
-                <span className="flex flex-1 flex-col p-5">
+                <span className="flex flex-1 flex-col p-5 max-sm:p-3.5 short:p-4">
                   <span className="flex items-baseline gap-2">
-                    <span className="display text-5xl leading-none">{p.credits}</span>
+                    <span className="display text-5xl leading-none max-sm:text-4xl short:text-4xl">{p.credits}</span>
                     <span className="text-lg font-semibold">fotos</span>
                   </span>
-                  <span className="mt-4 flex items-end justify-between gap-2">
+                  <span className="mt-4 flex flex-wrap items-end justify-between gap-2 short:mt-2">
                     <span>
-                      <span className="block text-2xl font-bold">{brl(p.price)}</span>
+                      <span className="block text-2xl font-bold max-sm:text-xl short:text-xl">{brl(p.price)}</span>
                       <span className="text-sm text-muted">{brl(each)} por foto</span>
                     </span>
                     {saving > 0 && (
@@ -168,29 +168,17 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
           })}
         </div>
 
-        <div className="mt-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6">
-          <h2 className="font-semibold">Em todos os pacotes</h2>
-          <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-[15px] sm:grid-cols-2">
-            {INCLUDED.map((t) => (
-              <li key={t} className="flex gap-2.5">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="mt-0.5 size-5 shrink-0 text-brand">
-                  <path d="M5 10.5l3.2 3.2L15 6.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span className="text-ink/85">{t}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Included className="mt-4 hidden short:mt-3 lg:block" />
       </div>
 
-      <aside className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6 lg:sticky lg:top-24">
-        <h2 className="font-semibold">Resumo</h2>
-        <dl className="mt-4 space-y-2.5 text-[15px]">
-          <div className="flex justify-between gap-3">
+      <aside className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6 short:sm:p-5 lg:sticky lg:top-24">
+        <h2 className="font-semibold max-sm:sr-only">Resumo</h2>
+        <dl className="mt-4 space-y-2.5 text-[15px] max-sm:mt-0 short:mt-3 short:space-y-2">
+          <div className="flex justify-between gap-3 max-sm:hidden">
             <dt className="text-muted">Pacote</dt>
             <dd className="font-medium">{pkg ? `${pkg.credits} fotos` : '—'}</dd>
           </div>
-          <div className="flex justify-between gap-3">
+          <div className="flex justify-between gap-3 max-sm:hidden">
             <dt className="text-muted">Preço por foto</dt>
             <dd className="font-medium">{pkg ? brl(pkg.price / pkg.credits) : '—'}</dd>
           </div>
@@ -223,7 +211,7 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
           </p>
         )}
 
-        <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted">
+        <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted max-sm:hidden short:mt-4 short:pt-3">
           <li className="flex items-center gap-2">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-4 shrink-0">
               <rect x="4" y="9" width="12" height="8" rx="1.8" />
@@ -239,6 +227,26 @@ function Shop({ user, packages, onPayment }: { user: User; packages: Package[]; 
           </li>
         </ul>
       </aside>
+      <Included className="lg:hidden" />
+    </div>
+  )
+}
+
+// What every package includes. On phones it comes after the summary, so choosing and paying fit on one screen.
+function Included({ className = '' }: { className?: string }) {
+  return (
+    <div className={`rounded-3xl bg-white p-5 ring-1 ring-line short:p-4 ${className}`}>
+      <h2 className="font-semibold">Em todos os pacotes</h2>
+      <ul className="mt-3 grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-2 short:mt-2 short:text-sm">
+        {INCLUDED.map((t) => (
+          <li key={t} className="flex gap-2.5">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="mt-0.5 size-5 shrink-0 text-brand">
+              <path d="M5 10.5l3.2 3.2L15 6.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="text-ink/85">{t}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
