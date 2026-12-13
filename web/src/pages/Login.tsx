@@ -26,6 +26,7 @@ export function Login() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   // "Esqueci minha senha" takes over the form column; the tabs stay mounted underneath (Google's button lives there).
   const [resetting, setResetting] = useState(false)
   const [error, setError] = useState('')
@@ -79,6 +80,7 @@ export function Login() {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (mode === 'criar' && password !== confirm) return setError('As senhas não são iguais.')
     setError('')
     setBusy(true)
     try {
@@ -191,25 +193,45 @@ export function Login() {
                       autoComplete="email"
                     />
                   </label>
-                  <div>
-                    <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium tiny:mb-1">
-                      Senha
-                      {creating ? (
-                        <span className="font-normal text-muted">mínimo de 8 caracteres</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
+                  {/* Creating: password and its confirmation side by side, so the form still fits the window without a scroll. */}
+                  <div className={creating ? 'grid grid-cols-2 gap-3' : undefined}>
+                    <div className="min-w-0">
+                      <label htmlFor="password" className="mb-1.5 flex justify-between gap-2 text-sm font-medium whitespace-nowrap tiny:mb-1">
+                        <span>
+                          Senha {creating && <span className="font-normal text-muted">(mín. 8)</span>}
+                        </span>
+                        {!creating && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError('')
+                              setResetting(true)
+                            }}
+                            className="font-bold text-brand hover:underline"
+                          >
+                            Esqueci minha senha
+                          </button>
+                        )}
+                      </label>
+                      <PasswordField id="password" value={password} onChange={setPassword} isNew={creating} className="tiny:min-h-[42px]" />
+                    </div>
+                    {creating && (
+                      <div className="min-w-0">
+                        <label htmlFor="password-confirm" className="mb-1.5 block text-sm font-medium whitespace-nowrap tiny:mb-1">
+                          Confirme a senha
+                        </label>
+                        <PasswordField
+                          id="password-confirm"
+                          value={confirm}
+                          onChange={(v) => {
+                            setConfirm(v)
                             setError('')
-                            setResetting(true)
                           }}
-                          className="font-bold text-brand hover:underline"
-                        >
-                          Esqueci minha senha
-                        </button>
-                      )}
-                    </label>
-                    <PasswordField id="password" value={password} onChange={setPassword} isNew={creating} className="tiny:min-h-[42px]" />
+                          isNew
+                          className="tiny:min-h-[42px]"
+                        />
+                      </div>
+                    )}
                   </div>
                   {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
                   <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60 tiny:min-h-11">

@@ -22,6 +22,7 @@ export function ResetPassword({
   const [email, setEmail] = useState(initialEmail)
   const [digits, setDigits] = useState(emptyCode)
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [codeError, setCodeError] = useState(false)
@@ -61,6 +62,7 @@ export function ResetPassword({
       setFocusKey((k) => k + 1)
       return
     }
+    if (password !== confirm) return setError('As senhas não são iguais.')
     setError('')
     setBusy(true)
     try {
@@ -139,6 +141,20 @@ export function ResetPassword({
                 <span className="font-normal text-muted">mínimo de 8 caracteres</span>
               </label>
               <PasswordField id="new-password" value={password} onChange={setPassword} isNew />
+            </div>
+            <div>
+              <label htmlFor="new-password-confirm" className="mb-1.5 block text-sm font-medium">
+                Confirme a senha nova
+              </label>
+              <PasswordField
+                id="new-password-confirm"
+                value={confirm}
+                onChange={(v) => {
+                  setConfirm(v)
+                  setError('')
+                }}
+                isNew
+              />
             </div>
             {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
             <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
