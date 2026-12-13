@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Photo;
 use App\Models\User;
 use App\Services\GeminiImageService;
+use App\Support\DailyUsage;
 use App\Support\Styles;
 use App\Support\UsageAlerts;
 use Illuminate\Http\JsonResponse;
@@ -59,9 +60,8 @@ class PhotoController extends Controller
         $user = $request->user();
         $count = count($items);
 
-        $usedToday = Photo::createdToday()->count();
-        if ($usedToday + $count > config('estudio.daily_limit')) {
-            UsageAlerts::blocked($usedToday);
+        if (! DailyUsage::reserve($count)) {
+            UsageAlerts::blocked(DailyUsage::today());
 
             return response()->json(['message' => 'Limite de fotos do dia atingido. Tente amanhã.'], 429);
         }
@@ -69,6 +69,8 @@ class PhotoController extends Controller
         // Reserve the credits atomically so two parallel requests cannot spend the same balance.
         $reserved = User::whereKey($user->id)->where('credits', '>=', $count)->decrement('credits', $count);
         if (! $reserved) {
+            DailyUsage::release($count);
+
             return response()->json(['message' => 'Créditos insuficientes.'], 402);
         }
 
@@ -112,10 +114,11 @@ class PhotoController extends Controller
         $refund = $count - count($created);
         if ($refund > 0) {
             User::whereKey($user->id)->increment('credits', $refund);
+            DailyUsage::release($refund);
         }
 
         if ($created) {
-            UsageAlerts::afterGeneration(Photo::createdToday()->count());
+            UsageAlerts::afterGeneration(DailyUsage::today());
         }
         if ($gemini->lastError) {
             UsageAlerts::aiFailing($gemini->lastError['status'], $gemini->lastError['message']);

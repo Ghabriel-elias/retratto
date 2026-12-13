@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Support\Styles;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,11 +23,6 @@ class Photo extends Model
         static::query()
             ->where('created_at', '<', now()->subHours(config('estudio.retention_hours')))
             ->delete();
-    }
-
-    public function scopeCreatedToday(Builder $query): Builder
-    {
-        return $query->where('created_at', '>=', now()->startOfDay());
     }
 
     /** @return array<string, mixed> */

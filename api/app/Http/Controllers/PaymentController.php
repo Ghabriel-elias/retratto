@@ -153,6 +153,19 @@ class PaymentController extends Controller
                     User::whereKey($locked->user_id)->increment('credits', $locked->credits);
                 }
             }
+
+            // Money given back (a refund, or a chargeback through the Pix MED): the credits of this purchase leave
+            // the balance too, down to zero if part of them was already spent.
+            if ($status === 'refunded' && $locked->credited_at && ! $locked->refunded_at) {
+                $locked->refunded_at = now();
+                if ($locked->user_id) {
+                    $credits = (int) $locked->credits;
+                    User::whereKey($locked->user_id)->update([
+                        'credits' => DB::raw("CASE WHEN credits > $credits THEN credits - $credits ELSE 0 END"),
+                    ]);
+                }
+                Log::info('Pix refunded, credits taken back', ['payment' => $locked->id, 'user' => $locked->user_id]);
+            }
             $locked->save();
 
             return $locked;

@@ -16,6 +16,7 @@ class Payment extends Model
             'amount' => 'integer',
             'expires_at' => 'datetime',
             'credited_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 

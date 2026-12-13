@@ -6,6 +6,7 @@ use App\Mail\AiAlert;
 use App\Mail\UsageAlert;
 use App\Models\Photo;
 use App\Models\User;
+use App\Support\DailyUsage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -247,5 +248,30 @@ class PhotoTest extends TestCase
 
         $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertStatus(502)->assertJsonCount(2, 'failed');
         $this->assertSame(3, $user->fresh()->credits);
+    }
+
+    public function test_deleting_photos_does_not_free_slots_of_the_daily_limit(): void
+    {
+        $this->fakeGemini();
+        config(['estudio.daily_limit' => 2]);
+        $user = User::factory()->create(['credits' => 5]);
+
+        $ids = $this->generate($user, [['occasion' => 'linkedin'], ['occasion' => 'casual']])->assertCreated()->json('photos.*.id');
+        foreach ($ids as $id) {
+            $this->actingAs($user)->deleteJson("/api/photos/$id")->assertSuccessful();
+        }
+
+        $this->generate($user, [['occasion' => 'linkedin']])->assertStatus(429);
+        $this->assertSame(3, $user->fresh()->credits);
+    }
+
+    public function test_photos_that_fail_give_their_daily_slots_back(): void
+    {
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'boom']], 500)]);
+        config(['estudio.daily_limit' => 1]);
+        $user = User::factory()->create(['credits' => 2]);
+
+        $this->generate($user, [['occasion' => 'linkedin']])->assertStatus(502);
+        $this->assertSame(0, DailyUsage::today());
     }
 }

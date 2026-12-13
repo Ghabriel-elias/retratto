@@ -177,4 +177,48 @@ class PaymentTest extends TestCase
 
         $this->actingAs($this->verified())->getJson("/api/payments/$id")->assertNotFound();
     }
+
+    public function test_a_refund_takes_the_credits_back_once(): void
+    {
+        $user = $this->verified(2);
+        $this->fakeMercadoPago();
+        $id = $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-5'])->json('payment.id');
+        $this->fakeMercadoPago('processed');
+        $this->actingAs($user)->getJson("/api/payments/$id")->assertJsonPath('user.credits', 7);
+
+        $this->fakeMercadoPago('refunded');
+        $hook = fn () => $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']])->assertOk();
+        $hook();
+        $hook();
+
+        $this->assertSame(2, $user->fresh()->credits);
+        $this->assertSame('refunded', Payment::first()->status);
+    }
+
+    public function test_a_refund_after_spending_part_of_the_credits_leaves_zero(): void
+    {
+        $user = $this->verified();
+        $this->fakeMercadoPago();
+        $id = $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-5'])->json('payment.id');
+        $this->fakeMercadoPago('processed');
+        $this->actingAs($user)->getJson("/api/payments/$id");
+        $user->update(['credits' => 3]);
+
+        $this->fakeMercadoPago('charged_back');
+        $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']])->assertOk();
+
+        $this->assertSame(0, $user->fresh()->credits);
+    }
+
+    public function test_a_refund_of_a_pix_never_credited_takes_nothing(): void
+    {
+        $user = $this->verified(4);
+        $this->fakeMercadoPago();
+        $this->actingAs($user)->postJson('/api/payments', ['package' => 'pack-5']);
+
+        $this->fakeMercadoPago('refunded');
+        $this->postJson('/api/webhooks/mercadopago?data.id=ORD01ABC&type=order', ['type' => 'order', 'data' => ['id' => 'ORD01ABC']])->assertOk();
+
+        $this->assertSame(4, $user->fresh()->credits);
+    }
 }
