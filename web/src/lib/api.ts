@@ -74,7 +74,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 type AuthResponse = { token: string; user: User; code_sent?: boolean; free_photo?: boolean }
 
 export const api = {
-  wake: () => fetch(`${API_URL}/up`).catch(() => undefined),
+  wake: () => fetch(`${API_URL}/up`, { mode: 'no-cors' }).catch(() => undefined),
   register: (name: string, email: string, password: string) =>
     request<AuthResponse>('/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }),
   login: (email: string, password: string) => request<AuthResponse>('/login', { method: 'POST', body: JSON.stringify({ email, password }) }),

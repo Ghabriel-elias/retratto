@@ -13,6 +13,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      // A page cached from before a deploy points at bundles that no longer exist: reload once to get the new one.
+      addEventListener('error', function (e) {
+        var t = e.target
+        if (t && /\/assets\//.test(t.src || t.href || '') && !sessionStorage.getItem('stale-reload')) {
+          sessionStorage.setItem('stale-reload', '1')
+          location.reload()
+        }
+      }, true)
+    </script>
   </head>
   <body>
     <div id="root"></div>
