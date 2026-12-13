@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api, type User } from '../lib/api'
 import { CODE_DIGITS, emptyCode, RESEND_SECONDS } from '../lib/code'
 import { CodeBoxes } from './CodeBoxes'
-import { PasswordField } from './PasswordField'
+import { MinLength, PasswordField, PasswordMatch } from './PasswordField'
 import { Spinner } from './Spinner'
 
 /**
@@ -138,7 +138,7 @@ export function ResetPassword({
             <div>
               <label htmlFor="new-password" className="mb-1.5 flex justify-between text-sm font-medium">
                 Senha nova
-                <span className="font-normal text-muted">mínimo de 8 caracteres</span>
+                <MinLength value={password} />
               </label>
               <PasswordField id="new-password" value={password} onChange={setPassword} isNew />
             </div>
@@ -154,7 +154,9 @@ export function ResetPassword({
                   setError('')
                 }}
                 isNew
+                tone={confirm ? (confirm === password ? 'ok' : 'bad') : undefined}
               />
+              <PasswordMatch password={password} confirm={confirm} />
             </div>
             {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
             <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">

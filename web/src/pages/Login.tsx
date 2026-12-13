@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Layout'
-import { PasswordField } from '../components/PasswordField'
+import { MinLength, PasswordField, PasswordMatch } from '../components/PasswordField'
 import { ResetPassword } from '../components/ResetPassword'
 import { Spinner } from '../components/Spinner'
 import { api, GOOGLE_CLIENT_ID } from '../lib/api'
@@ -27,6 +27,8 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  // Creating an account takes two short steps: name and e-mail first, then the password.
+  const [step, setStep] = useState<1 | 2>(1)
   // "Esqueci minha senha" takes over the form column; the tabs stay mounted underneath (Google's button lives there).
   const [resetting, setResetting] = useState(false)
   const [error, setError] = useState('')
@@ -76,25 +78,34 @@ export function Login() {
     document.head.appendChild(script)
   }, [signIn, navigate])
 
+  useEffect(() => {
+    if (step === 2) document.getElementById('password')?.focus()
+  }, [step])
+
   if (user) return <Navigate to="/estudio" replace />
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (mode === 'criar' && password !== confirm) return setError('As senhas não são iguais.')
     setError('')
+    if (mode === 'criar' && step === 1) return setStep(2)
+    if (mode === 'criar' && password !== confirm) return setError('As senhas não são iguais.')
     setBusy(true)
     try {
       const r = mode === 'criar' ? await api.register(name, email, password) : await api.login(email, password)
       signIn(r.token, r.user)
       navigate('/estudio')
     } catch (err) {
-      setError((err as Error).message)
+      const message = (err as Error).message
+      // A problem with the name or the e-mail (already registered, for example) is fixed on the first step.
+      if (mode === 'criar' && /e-mail|nome/i.test(message)) setStep(1)
+      setError(message)
     } finally {
       setBusy(false)
     }
   }
 
   const creating = mode === 'criar'
+  const passwordStep = creating && step === 2
 
   return (
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden">
@@ -146,28 +157,47 @@ export function Login() {
                 ))}
               </div>
 
-              <div key={mode} className="rise">
+              <div key={`${mode}-${passwordStep}`} className="rise">
                 <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px] tiny:mt-3 tiny:text-[30px]">
-                  {creating ? 'Comece grátis' : 'Bom te ver de novo'}
+                  {passwordStep ? 'Crie sua senha' : creating ? 'Comece grátis' : 'Bom te ver de novo'}
                 </h1>
-                <p className="mt-1 text-muted short:text-sm tiny:hidden">
-                  {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
-                </p>
+                {passwordStep ? (
+                  <p className="mt-1 text-muted short:text-sm">
+                    Para <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStep(1)
+                        setError('')
+                      }}
+                      className="font-bold text-brand hover:underline"
+                    >
+                      Alterar
+                    </button>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-muted short:text-sm tiny:hidden">
+                    {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
+                  </p>
+                )}
               </div>
 
               {/* Outside the keyed blocks: Google draws its button into this div once, so it must survive the tab switch. */}
               {GOOGLE_CLIENT_ID && (
-                <>
+                <div className={passwordStep ? 'hidden' : undefined}>
                   <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5 tiny:mt-3" />
                   <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4 tiny:my-2.5">
                     <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
                   </div>
-                </>
+                </div>
               )}
 
-              <div key={`form-${mode}`} className="rise">
-                <form onSubmit={submit} className={`space-y-4 short:space-y-3 tiny:space-y-2 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
-                  {creating && (
+              <div key={`form-${mode}-${passwordStep}`} className="rise">
+                <form
+                  onSubmit={submit}
+                  className={`space-y-4 short:space-y-3 tiny:space-y-2 ${GOOGLE_CLIENT_ID && !passwordStep ? '' : 'mt-7 short:mt-5 tiny:mt-3'}`}
+                >
+                  {creating && !passwordStep && (
                     <label className="block">
                       <span className="mb-1.5 block text-sm font-medium tiny:mb-1">Nome</span>
                       <input
@@ -181,26 +211,27 @@ export function Login() {
                       />
                     </label>
                   )}
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium tiny:mb-1">E-mail</span>
-                    <input
-                      id="email"
-                      className="field tiny:min-h-[42px]"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      autoComplete="email"
-                    />
-                  </label>
-                  {/* Creating: password and its confirmation side by side, so the form still fits the window without a scroll. */}
-                  <div className={creating ? 'grid grid-cols-2 gap-3' : undefined}>
-                    <div className="min-w-0">
-                      <label htmlFor="password" className="mb-1.5 flex justify-between gap-2 text-sm font-medium whitespace-nowrap tiny:mb-1">
-                        <span>
-                          Senha {creating && <span className="font-normal text-muted">(mín. 8)</span>}
-                        </span>
-                        {!creating && (
+                  {!passwordStep && (
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-medium tiny:mb-1">E-mail</span>
+                      <input
+                        id="email"
+                        className="field tiny:min-h-[42px]"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        autoComplete="email"
+                      />
+                    </label>
+                  )}
+                  {(!creating || passwordStep) && (
+                    <div>
+                      <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium tiny:mb-1">
+                        Senha
+                        {creating ? (
+                          <MinLength value={password} />
+                        ) : (
                           <button
                             type="button"
                             onClick={() => {
@@ -215,27 +246,37 @@ export function Login() {
                       </label>
                       <PasswordField id="password" value={password} onChange={setPassword} isNew={creating} className="tiny:min-h-[42px]" />
                     </div>
-                    {creating && (
-                      <div className="min-w-0">
-                        <label htmlFor="password-confirm" className="mb-1.5 block text-sm font-medium whitespace-nowrap tiny:mb-1">
-                          Confirme a senha
-                        </label>
-                        <PasswordField
-                          id="password-confirm"
-                          value={confirm}
-                          onChange={(v) => {
-                            setConfirm(v)
-                            setError('')
-                          }}
-                          isNew
-                          className="tiny:min-h-[42px]"
-                        />
-                      </div>
-                    )}
-                  </div>
+                  )}
+                  {passwordStep && (
+                    <div>
+                      <label htmlFor="password-confirm" className="mb-1.5 block text-sm font-medium tiny:mb-1">
+                        Confirme a senha
+                      </label>
+                      <PasswordField
+                        id="password-confirm"
+                        value={confirm}
+                        onChange={(v) => {
+                          setConfirm(v)
+                          setError('')
+                        }}
+                        isNew
+                        tone={confirm ? (confirm === password ? 'ok' : 'bad') : undefined}
+                        className="tiny:min-h-[42px]"
+                      />
+                      <PasswordMatch password={password} confirm={confirm} />
+                    </div>
+                  )}
                   {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
                   <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60 tiny:min-h-11">
-                    {busy ? <Spinner label={creating ? 'Criando a conta' : 'Entrando'} /> : creating ? 'Criar conta grátis' : 'Entrar'}
+                    {busy ? (
+                      <Spinner label={creating ? 'Criando a conta' : 'Entrando'} />
+                    ) : !creating ? (
+                      'Entrar'
+                    ) : passwordStep ? (
+                      'Criar conta grátis'
+                    ) : (
+                      'Continuar'
+                    )}
                   </button>
                 </form>
 
