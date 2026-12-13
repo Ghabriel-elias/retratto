@@ -37,7 +37,7 @@ export function Studio() {
   if (loading) return <StudioSkeleton />
   if (!user) return <Navigate to="/entrar" replace />
 
-  const max = catalog?.max_per_order ?? 3
+  const max = catalog?.max_per_order ?? 10
   const occasionOf = (id: string) => catalog?.occasions.find((o) => o.id === id)
   const labelOf = (c: Choice) =>
     [occasionOf(c.occasion)?.name ?? c.occasion, catalog?.backgrounds[c.background]?.name, catalog?.outfits[c.outfit]?.name]
@@ -210,7 +210,7 @@ export function Studio() {
           <Panel
             n="2"
             title="Monte suas fotos"
-            hint={`Toque numa ocasião para escolher (e de novo para desmarcar). Depois ajuste fundo, roupa e expressão. Até ${max} fotos por pedido.`}
+            hint="Toque numa ocasião para escolher (e de novo para desmarcar). Depois ajuste fundo, roupa e expressão. Escolha quantas fotos quiser: cada uma usa 1 crédito."
           >
             {!catalog && <OccasionGridSkeleton />}
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
@@ -223,7 +223,7 @@ export function Studio() {
                     onClick={() => toggle(o)}
                     disabled={blocked}
                     aria-pressed={count > 0}
-                    title={blocked ? `Máximo de ${max} fotos por pedido` : count ? `Tirar ${o.name} do pedido` : `Adicionar foto ${o.name}`}
+                    title={blocked ? `Máximo de ${max} fotos de uma vez` : count ? `Tirar ${o.name} do pedido` : `Adicionar foto ${o.name}`}
                     className={`group relative rounded-xl p-1.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
                       count ? 'bg-brand text-white' : 'bg-white ring-1 ring-line hover:ring-brand/50'
                     }`}
@@ -253,7 +253,7 @@ export function Studio() {
             <div className="mt-5 flex items-baseline justify-between gap-3">
               <h3 className="font-semibold">Seu pedido</h3>
               <span className="text-sm text-muted">
-                {total} de {max} fotos
+                {total} {total === 1 ? 'foto' : 'fotos'} · você tem {user.credits} {user.credits === 1 ? 'crédito' : 'créditos'}
               </span>
             </div>
             {items.length === 0 ? (
@@ -413,7 +413,7 @@ function Stepper({ qty, name, canAdd, onLess, onMore }: { qty: number; name: str
         onClick={onMore}
         disabled={!canAdd}
         aria-label={`Mais uma foto de ${name}`}
-        title={canAdd ? 'Mais uma com a mesma combinação' : 'Limite do pedido'}
+        title={canAdd ? 'Mais uma com a mesma combinação' : 'Máximo de fotos de uma vez'}
         className={`${button} text-brand`}
       >
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className={icon}>

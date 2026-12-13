@@ -22,8 +22,9 @@ return [
 
     'identity_prompt' => $identity,
 
-    // Most photos one order can ask for (each photo is one credit).
-    'max_per_order' => 3,
+    // Safety cap on photos generated in one request (each photo is one credit). Matches the biggest package,
+    // so in practice the balance is the only limit people see.
+    'max_per_order' => 10,
 
     // Credits sold by Pix (Mercado Pago). One credit is one finished photo. Prices in cents (BRL).
     'packages' => [

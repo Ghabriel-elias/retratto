@@ -42,7 +42,7 @@ class PhotoController extends Controller
             'consent' => ['accepted'],
         ], [
             'consent.accepted' => 'Você precisa autorizar o uso das fotos.',
-            'styles.max' => 'Escolha no máximo :max fotos por pedido.',
+            'styles.max' => 'Escolha no máximo :max fotos de uma vez.',
         ]);
 
         // One entry per photo; the same combination may be ordered twice to get two takes.

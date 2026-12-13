@@ -149,9 +149,9 @@ class PhotoTest extends TestCase
 
     public function test_limits_photos_per_order(): void
     {
-        $user = User::factory()->create(['credits' => 10]);
+        $user = User::factory()->create(['credits' => 20]);
 
-        $this->generate($user, array_fill(0, 4, ['occasion' => 'linkedin']))
+        $this->generate($user, array_fill(0, 11, ['occasion' => 'linkedin']))
             ->assertStatus(422)->assertJsonValidationErrors(['styles']);
     }
 
@@ -159,7 +159,7 @@ class PhotoTest extends TestCase
     {
         $this->getJson('/api/styles')
             ->assertOk()
-            ->assertJsonPath('max_per_order', 3)
+            ->assertJsonPath('max_per_order', 10)
             ->assertJsonPath('occasions.0.id', 'linkedin')
             ->assertJsonPath('backgrounds.escritorio.name', 'Escritório');
     }
