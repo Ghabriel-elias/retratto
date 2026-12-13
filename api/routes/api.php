@@ -6,8 +6,6 @@ use App\Http\Controllers\PhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/styles', [PhotoController::class, 'styles']);
-// TEMPORARY diagnostic: which IP the app sees behind Render's proxies. Remove after checking.
-Route::get('/diag-ip', fn (\Illuminate\Http\Request $r) => ['ip' => $r->ip(), 'chain' => $r->header('X-Forwarded-For'), 'hops' => count(explode(',', (string) $r->header('X-Forwarded-For')))]);
 Route::get('/plans', [PaymentController::class, 'plans']);
 Route::post('/webhooks/mercadopago', [PaymentController::class, 'webhook'])->middleware('throttle:120,1,webhook');
 
