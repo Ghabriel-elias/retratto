@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { prefersStill } from '../lib/motion'
 import { examplePhoto, exampleSelfie, PEOPLE, STYLE_ORDER, type ExamplePerson } from '../lib/examples'
 import { useStyles } from '../lib/queries'
 import { Eyebrow } from './Sections'
@@ -116,7 +117,7 @@ function useTicker(steps: number, ms: number) {
   const ref = useRef<HTMLDivElement>(null)
   const [tick, setTick] = useState(0)
   const [visible, setVisible] = useState(false)
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [still] = useState(prefersStill)
 
   useEffect(() => {
     const el = ref.current

@@ -6,16 +6,8 @@ import { HowItWorks } from '../components/HowItWorks'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { examplePhoto, exampleSelfie, PEOPLE, STYLE_INFO, STYLE_ORDER, type ExamplePerson } from '../lib/examples'
-
-const FAQ = [
-  ['A foto fica parecida comigo?', 'A IA mantém seus traços, tom de pele, barba e cabelo. Com selfies de frente e boa luz o resultado fica melhor. Se algum estilo falhar, o crédito volta para você.'],
-  ['O que acontece com as minhas selfies?', 'São usadas só para gerar as fotos e não ficam guardadas. As fotos prontas ficam em Minhas fotos por 48 horas e depois são apagadas.'],
-  ['Quais estilos existem?', 'São 15 ocasiões, entre elas LinkedIn, 3x4, formatura, saúde, advocacia, imóveis, beleza, tecnologia, gastronomia e agro. Em cada uma você escolhe o fundo, a roupa e a expressão. Sem ideia? O botão Aleatório monta uma para você.'],
-  ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Depois, cada foto usa 1 crédito, e você compra créditos por Pix: 5 fotos por R$ 10 ou 10 fotos por R$ 15. Os créditos não vencem.'],
-  ['Serve para RG ou passaporte?', 'Não. A foto 3x4 é para currículo, crachá e cadastros. Documentos oficiais pedem a foto tirada pelo próprio órgão.'],
-  ['Quanto tempo demora?', 'De 10 a 30 segundos para as fotos ficarem prontas. Se ninguém usou o site nos últimos minutos, o primeiro acesso pode levar até um minuto.'],
-  ['Posso apagar a minha conta?', 'Sim, a qualquer momento, no menu da sua conta (toque na sua inicial, no topo da página). A conta e todas as fotos são excluídas na hora.'],
-]
+import { HOME_FAQ as FAQ } from '../lib/seo'
+import { OccasionLinks } from './Occasion'
 
 export function Home() {
   const { user } = useAuth()
@@ -94,6 +86,8 @@ export function Home() {
       <Compare />
 
       <Trust />
+
+      <OccasionLinks title="Uma foto para cada ocasião" />
 
       <section id="duvidas" className="wrap scroll-mt-4 py-16 sm:py-24">
         <Eyebrow>Dúvidas</Eyebrow>

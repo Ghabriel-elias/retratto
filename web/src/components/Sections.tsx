@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { prefersStill } from '../lib/motion'
 import { examplePhoto, type ExamplePerson } from '../lib/examples'
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
@@ -56,7 +57,7 @@ export function Everywhere() {
   const box = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [visible, setVisible] = useState(false)
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [still] = useState(prefersStill)
   const p = PERSONAS[index]
 
   useEffect(() => {

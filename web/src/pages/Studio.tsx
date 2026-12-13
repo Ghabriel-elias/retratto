@@ -8,6 +8,7 @@ import { api, type Choice, type Occasion, type Photo } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
 import { DiceIcon, OccasionPicture, Pick } from '../components/StylePicker'
+import { forgetWantedOccasion, wantedOccasion } from '../lib/wanted'
 
 const WELCOME_MS = 12000
 
@@ -59,6 +60,24 @@ export function Studio() {
     else localStorage.removeItem(orderKey(user.id))
     draft = { userId: user.id, selfies, consent }
   }, [user, restoredFor, items, selfies, consent])
+
+  // Coming from an occasion page ("Foto de formatura"), the order starts with that occasion, once the saved order
+  // and the catalog are in; it is not added twice and never past the order limit.
+  const [wanted, setWanted] = useState(wantedOccasion)
+  if (wanted && user && restoredFor === user.id && catalog) {
+    setWanted(null)
+    const o = catalog.occasions.find((x) => x.id === wanted)
+    if (o) {
+      setItems((cur) =>
+        cur.some((it) => it.occasion === o.id) || totalOf(cur) >= catalog.max_per_order
+          ? cur
+          : [...cur, { key: Date.now() + Math.random(), qty: 1, occasion: o.id, background: o.backgrounds[0], outfit: o.outfits[0], expression: o.expressions[0] }],
+      )
+    }
+  }
+  useEffect(() => {
+    if (wanted === null) forgetWantedOccasion()
+  }, [wanted])
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])

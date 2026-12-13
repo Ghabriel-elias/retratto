@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { prefersStill } from '../lib/motion'
 import { examplePhoto, exampleSelfie, STYLE_ORDER } from '../lib/examples'
 
 // Short looping "videos" of the studio, drawn with the page's own markup instead of real video files: they stay
@@ -39,7 +40,7 @@ function Clip({ frames, children }: { frames: Frame[]; children: (frame: number)
   const [frame, setFrame] = useState(0)
   const [visible, setVisible] = useState(false)
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [still] = useState(prefersStill)
   const shown = still ? frames.length - 1 : frame
 
   // Only play while on screen.

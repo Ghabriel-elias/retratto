@@ -2,6 +2,8 @@ import { useEffect, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { logoUrl } from '../lib/examples'
 import { COMPANY_CNPJ, CONTACT_EMAIL } from '../lib/legal'
+import { landingBySlug, POPULAR } from '../lib/landing'
+import { usePageMeta } from '../lib/usePageMeta'
 import { useAuth } from '../lib/auth'
 import { AccountMenu } from './AccountMenu'
 import { Bone } from './Skeletons'
@@ -50,6 +52,7 @@ export function Layout({ children }: { children: ReactNode }) {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  usePageMeta(pathname)
 
   // The sign-in page is a full-screen split layout of its own.
   if (pathname === '/entrar') return <main>{children}</main>
@@ -94,11 +97,16 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
 
       <footer className="border-t border-line bg-[#f5f9fc]">
-        <div className="wrap grid grid-cols-2 gap-x-6 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <div className="wrap grid grid-cols-2 gap-x-6 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
           <div className="col-span-2 lg:col-span-1">
             <Logo />
             <p className="mt-3 max-w-xs text-sm text-muted">Fotos para LinkedIn, currículo, 3x4 e formatura a partir das suas selfies.</p>
           </div>
+          <FooterCol title="Fotos">
+            {POPULAR.map((slug) => (
+              <Link key={slug} to={'/' + slug} className="hover:text-brand">{landingBySlug(slug)!.name}</Link>
+            ))}
+          </FooterCol>
           <FooterCol title="Site">
             {SECTIONS.map((s) => (
               <SectionLink key={s.id} id={s.id} className="hover:text-brand">{s.label}</SectionLink>
