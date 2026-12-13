@@ -82,7 +82,7 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
     try {
       const r = await api.resendCode()
       setDigits(Array(DIGITS).fill(''))
-      setSent(r.code_sent ? { ok: true, text: 'Código reenviado. Confira também o spam.' } : { ok: false, text: 'Não deu para enviar agora. Tente em alguns minutos.' })
+      setSent(r.code_sent ? { ok: true, text: 'Código reenviado.' } : { ok: false, text: 'Não deu para enviar agora. Tente em alguns minutos.' })
       setWait(RESEND_SECONDS)
     } catch (err) {
       setSent({ ok: false, text: (err as Error).message })
@@ -152,12 +152,12 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
         </div>
 
         <div className="mt-4 short:mt-3">
-          {/* Same secondary button as the rest of the site ("Ver minhas fotos", "Escolher outro pacote"). */}
+          <p className="mb-2 text-sm text-muted">Não chegou? Confira o spam ou peça outro código.</p>
           <button
             type="button"
             onClick={resend}
             disabled={sending || wait > 0}
-            className="btn w-full bg-white text-ink ring-1 ring-line hover:ring-ink/30 disabled:cursor-default disabled:text-muted disabled:hover:ring-line"
+            className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:cursor-default disabled:opacity-60"
           >
             {sending ? (
               <Spinner label="Enviando" />
