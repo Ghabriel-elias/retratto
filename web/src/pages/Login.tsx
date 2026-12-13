@@ -95,7 +95,7 @@ export function Login() {
       <Booth />
 
       {/* On a computer the whole screen fits the window; only a very small window scrolls this column. */}
-      <div className="relative flex flex-col px-5 py-6 sm:px-10 lg:overflow-y-auto short:py-4">
+      <div className="relative flex flex-col px-5 py-6 sm:px-10 lg:overflow-y-auto short:py-4 tiny:py-3">
         {/* Phones have no side panel, so the logo (a link home) sits on top. */}
         <div className="lg:hidden">
           <Logo />
@@ -104,7 +104,7 @@ export function Login() {
         <div className="flex flex-1 items-start justify-center pt-2 sm:items-center sm:pt-0">
           <div ref={boxRef} className="w-full max-w-sm" style={{ minHeight: mode === 'entrar' ? boxHeight : undefined }}>
             <MiniBooth />
-            <div className="h-7 lg:hidden short:h-5" />
+            <div className="h-7 lg:hidden short:h-5 tiny:h-3" />
             <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
               <span
                 aria-hidden
@@ -120,7 +120,7 @@ export function Login() {
                     setMode(m)
                     setError('')
                   }}
-                  className={`relative rounded-full py-2.5 transition-colors duration-300 ${mode === m ? 'text-ink' : 'text-muted hover:text-ink'}`}
+                  className={`relative rounded-full py-2.5 tiny:py-2 transition-colors duration-300 ${mode === m ? 'text-ink' : 'text-muted hover:text-ink'}`}
                 >
                   {m === 'criar' ? 'Criar conta' : 'Entrar'}
                 </button>
@@ -128,8 +128,8 @@ export function Login() {
             </div>
 
             <div key={mode} className="rise">
-              <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px]">{creating ? 'Comece grátis' : 'Bom te ver de novo'}</h1>
-              <p className="mt-1 text-muted short:text-sm">
+              <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px] tiny:mt-3 tiny:text-[30px]">{creating ? 'Comece grátis' : 'Bom te ver de novo'}</h1>
+              <p className="mt-1 text-muted short:text-sm tiny:hidden">
                 {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
               </p>
             </div>
@@ -137,21 +137,21 @@ export function Login() {
             {/* Outside the keyed blocks: Google draws its button into this div once, so it must survive the tab switch. */}
             {GOOGLE_CLIENT_ID && (
               <>
-                <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5" />
-                <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4">
+                <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5 tiny:mt-3" />
+                <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4 tiny:my-2.5">
                   <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
                 </div>
               </>
             )}
 
             <div key={`form-${mode}`} className="rise">
-              <form onSubmit={submit} className={`space-y-4 short:space-y-3 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
+              <form onSubmit={submit} className={`space-y-4 short:space-y-3 tiny:space-y-2 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
                 {creating && (
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">Nome</span>
+                    <span className="mb-1.5 block text-sm font-medium tiny:mb-1">Nome</span>
                     <input
                       id="name"
-                      className="field"
+                      className="field tiny:min-h-[42px]"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
@@ -161,10 +161,10 @@ export function Login() {
                   </label>
                 )}
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium">E-mail</span>
+                  <span className="mb-1.5 block text-sm font-medium tiny:mb-1">E-mail</span>
                   <input
                     id="email"
-                    className="field"
+                    className="field tiny:min-h-[42px]"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -173,14 +173,14 @@ export function Login() {
                   />
                 </label>
                 <div>
-                  <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium">
+                  <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium tiny:mb-1">
                     Senha
                     {creating && <span className="font-normal text-muted">mínimo de 8 caracteres</span>}
                   </label>
                   <div className="relative">
                     <input
                       id="password"
-                      className="field pr-20"
+                      className="field pr-20 tiny:min-h-[42px]"
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -199,13 +199,13 @@ export function Login() {
                   </div>
                 </div>
                 {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
-                <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
+                <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60 tiny:min-h-11">
                   {busy ? <Spinner label={creating ? 'Criando a conta' : 'Entrando'} /> : creating ? 'Criar conta grátis' : 'Entrar'}
                 </button>
               </form>
 
               {creating && (
-                <p className="mt-4 text-center text-xs text-muted short:mt-3">
+                <p className="mt-4 text-center text-xs text-muted short:mt-3 tiny:mt-2">
                   Ao criar a conta, você concorda com os{' '}
                   <Link to="/termos" className="underline hover:text-brand">
                     termos de uso
@@ -289,7 +289,7 @@ function PrintStack({ n }: { n: number }) {
 function MiniBooth() {
   const n = useShot()
   return (
-    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-brand py-4 pl-5 text-white lg:hidden short:hidden">
+    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-brand py-4 pl-5 text-white lg:hidden [@media(max-height:1000px)]:hidden">
       <div className="flex-1">
         <p className="display text-[30px]">Sua primeira foto é grátis</p>
         <p key={n} className="rise mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
@@ -312,17 +312,17 @@ function Booth() {
 
   return (
     <aside className="relative hidden h-dvh flex-col overflow-hidden bg-brand text-white lg:flex">
-      <div className="px-12 pt-8 short:pt-6">
+      <div className="px-12 pt-8 short:pt-6 tiny:pt-5">
         <Logo light />
-        <h2 className="display mt-14 max-w-[13ch] text-[60px] short:mt-8 short:text-[44px]">Sua primeira foto é grátis</h2>
-        <p className="mt-4 max-w-sm text-lg text-white/85 short:mt-3 short:text-base">
+        <h2 className="display mt-14 max-w-[13ch] text-[60px] short:mt-8 short:text-[44px] tiny:mt-5 tiny:text-[36px]">Sua primeira foto é grátis</h2>
+        <p className="mt-4 max-w-sm text-lg text-white/85 short:mt-3 short:text-base tiny:hidden">
           Escolha o estilo que quiser entre 15 ocasiões e veja o resultado com a sua cara.
         </p>
       </div>
 
       {/* The scene keeps its size and is scaled to whatever height is left, so it never pushes the page into a scroll. */}
       <div className="grid min-h-0 flex-1 place-items-center">
-        <div className="relative h-[420px] w-full max-w-[460px] short:scale-[0.72]">
+        <div className="relative h-[420px] w-full max-w-[460px] short:scale-[0.72] tiny:scale-[0.58]">
           <div className="absolute top-2 right-6">
             <PrintStack n={n} />
           </div>
@@ -349,7 +349,7 @@ function Booth() {
         </div>
       </div>
 
-      <div className="overflow-hidden border-t border-white/15 py-4 short:py-3">
+      <div className="overflow-hidden border-t border-white/15 py-4 short:py-3 tiny:py-2">
         <div className="marquee flex w-max gap-3 pr-3">
           {[0, 1].map((copy) =>
             Object.values(OCCASION_NAMES).map((name) => (

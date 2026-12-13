@@ -8,6 +8,7 @@
 
 /* Short windows (laptops, browser with toolbars): screens that must fit in one view tighten their spacing. */
 @custom-variant short (@media (max-height: 820px));
+@custom-variant tiny (@media (max-height: 700px));
 
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;

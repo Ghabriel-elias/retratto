@@ -198,7 +198,8 @@ export function RevealDialog({
   }
 
   return (
-    <div className="backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 p-4" onClick={onClose}>
+    // The panel always fits the window: heading and buttons stay put, and only the photos scroll when there are many.
+    <div className="backdrop-in fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4" onClick={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -206,7 +207,7 @@ export function RevealDialog({
         aria-labelledby={titleId}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="rise relative w-full max-w-3xl rounded-3xl bg-white p-6 shadow-[0_30px_80px_-30px_rgb(3_30_50/0.6)] outline-none sm:p-8"
+        className="rise relative flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col rounded-3xl bg-white p-6 shadow-[0_30px_80px_-30px_rgb(3_30_50/0.6)] outline-none sm:p-8 short:sm:p-6"
       >
         <button
           onClick={onClose}
@@ -219,7 +220,7 @@ export function RevealDialog({
         </button>
         {body}
         {!working && (
-          <div className="mt-8 flex flex-wrap justify-end gap-3">
+          <div className="mt-8 flex shrink-0 flex-wrap justify-end gap-3 short:mt-5 tiny:mt-3">
             {reveal.phase === 'done' && reveal.photos.length > 0 && (
               <Link to="/fotos" className="btn bg-white text-ink ring-1 ring-line hover:ring-ink/30">
                 Ver minhas fotos
@@ -241,11 +242,16 @@ function Heading({ id, title, children }: { id: string; title: string; children:
       <h2 id={id} className="display text-[clamp(28px,4vw,40px)]">
         {title}
       </h2>
-      <p className="mt-2 max-w-xl text-muted">{children}</p>
+      <p className="mt-2 max-w-xl text-muted short:text-sm">{children}</p>
     </div>
   )
 }
 
 function Grid({ count, children }: { count: number; children: ReactNode }) {
-  return <div className={`mt-6 grid gap-5 ${count === 1 ? 'max-w-[15rem]' : 'grid-cols-2 sm:grid-cols-3'}`}>{children}</div>
+  // One photo is sized by the window height too, so photo, caption and buttons fit without scrolling.
+  return (
+    <div className="-mx-1 mt-6 min-h-0 overflow-y-auto px-1 pb-1 short:mt-4 tiny:mt-3">
+      <div className={`grid gap-5 ${count === 1 ? 'w-[clamp(6rem,calc((100dvh-30rem)*0.75),15rem)] sm:w-[clamp(6rem,calc((100dvh-27rem)*0.75),15rem)]' : 'grid-cols-2 sm:grid-cols-3'}`}>{children}</div>
+    </div>
+  )
 }
