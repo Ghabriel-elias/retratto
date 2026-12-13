@@ -297,10 +297,22 @@ export function Studio() {
               })}
             </div>
 
-            <div className="mt-5 flex items-baseline justify-between gap-3">
-              <h3 className="font-semibold">Seu pedido</h3>
-              <span className="text-sm text-muted">
-                {total} {total === 1 ? 'foto' : 'fotos'} · você tem {user.credits} {user.credits === 1 ? 'crédito' : 'créditos'}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+              <h3 className="font-semibold">
+                Seu pedido
+                {total > 0 && (
+                  <span className="font-normal text-muted">
+                    {' '}
+                    · {total} {total === 1 ? 'foto' : 'fotos'} = {total} {total === 1 ? 'crédito' : 'créditos'}
+                  </span>
+                )}
+              </h3>
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                  notEnough ? 'bg-[#fef2f2] text-[#991b1b]' : 'bg-[#e5f5ea] text-[#1d6b37]'
+                }`}
+              >
+                Saldo: {user.credits} {user.credits === 1 ? 'crédito' : 'créditos'}
               </span>
             </div>
             {items.length === 0 ? (
