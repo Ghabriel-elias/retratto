@@ -52,7 +52,7 @@ return [
         'mixed' => ':Attribute precisa ter letras maiúsculas e minúsculas.',
         'numbers' => ':Attribute precisa ter pelo menos um número.',
         'symbols' => ':Attribute precisa ter pelo menos um símbolo.',
-        'uncompromised' => 'Essa :attribute apareceu em um vazamento de dados. Escolha outra.',
+        'uncompromised' => ':Attribute apareceu em um vazamento de dados. Escolha outra.',
     ],
     'present' => ':Attribute precisa estar presente.',
     'regex' => ':Attribute está em um formato inválido.',
@@ -94,8 +94,8 @@ return [
 
     'attributes' => [
         'name' => 'o nome',
-        'email' => 'e-mail',
-        'password' => 'senha',
+        'email' => 'o e-mail',
+        'password' => 'a senha',
         'code' => 'o código',
         'credential' => 'o login do Google',
         'package' => 'o pacote',
