@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EmailCode;
+use App\Mail\PasswordCode;
 use App\Models\User;
 use App\Services\GoogleTokenVerifier;
 use App\Support\FreePhoto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Password;
@@ -102,6 +105,60 @@ class AuthController extends Controller
         $user = $request->user();
 
         return response()->json(['code_sent' => $user->email_verified_at ? false : $this->sendCode($user)]);
+    }
+
+    // "Esqueci minha senha": e-mails a six-digit code. The answer is the same whether or not the account exists,
+    // so this can't be used to find out who has an account.
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+        $email = mb_strtolower($data['email']);
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            DB::table('password_reset_tokens')->updateOrInsert(['email' => $email], ['token' => Hash::make($code), 'created_at' => now()]);
+            Cache::forget("password-attempts:$email");
+
+            try {
+                Mail::to($email)->send(new PasswordCode($code, $user->name));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    // Checks the code, saves the new password and signs in. Every other session of the account is closed.
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'code' => ['required', 'string'],
+            'password' => ['required', 'string', Password::min(8)],
+        ]);
+        $email = mb_strtolower($data['email']);
+        $row = DB::table('password_reset_tokens')->where('email', $email)->first();
+        $user = User::where('email', $email)->first();
+        $attempts = "password-attempts:$email";
+
+        if (! $row || ! $user || now()->subMinutes(self::CODE_MINUTES)->gt($row->created_at) || Cache::get($attempts, 0) >= self::CODE_ATTEMPTS) {
+            throw ValidationException::withMessages(['code' => 'Esse código expirou. Peça um novo.']);
+        }
+        if (! Hash::check(preg_replace('/\D/', '', $data['code']), $row->token)) {
+            Cache::put($attempts, Cache::get($attempts, 0) + 1, now()->addMinutes(self::CODE_MINUTES));
+            throw ValidationException::withMessages(['code' => 'Código incorreto. Confira o e-mail e tente de novo.']);
+        }
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+        Cache::forget($attempts);
+        $user->tokens()->delete();
+        // The code arrived in the inbox, so the e-mail is confirmed too.
+        $confirming = ! $user->email_verified_at;
+        $user->forceFill(['password' => $data['password'], 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+
+        return $this->tokenResponse($user, 200, $confirming ? ['free_photo' => FreePhoto::grant($user, $request)] : []);
     }
 
     public function me(Request $request): JsonResponse

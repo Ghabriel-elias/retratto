@@ -79,6 +79,9 @@ export const api = {
     request<AuthResponse>('/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }),
   login: (email: string, password: string) => request<AuthResponse>('/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   google: (credential: string) => request<AuthResponse>('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
+  forgotPassword: (email: string) => request<{ ok: boolean }>('/password/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
+  resetPassword: (email: string, code: string, password: string) =>
+    request<AuthResponse>('/password/reset', { method: 'POST', body: JSON.stringify({ email, code, password }) }),
   me: () => request<{ user: User }>('/me'),
   verifyEmail: (code: string) => request<{ user: User; free_photo: boolean }>('/email/verify', { method: 'POST', body: JSON.stringify({ code }) }),
   resendCode: () => request<{ code_sent: boolean }>('/email/resend', { method: 'POST' }),

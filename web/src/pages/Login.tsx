@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Layout'
+import { PasswordField } from '../components/PasswordField'
+import { ResetPassword } from '../components/ResetPassword'
 import { Spinner } from '../components/Spinner'
 import { api, GOOGLE_CLIENT_ID } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -24,7 +26,8 @@ export function Login() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  // "Esqueci minha senha" takes over the form column; the tabs stay mounted underneath (Google's button lives there).
+  const [resetting, setResetting] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const googleRef = useRef<HTMLDivElement>(null)
@@ -104,125 +107,130 @@ export function Login() {
 
         <div className="flex flex-1 items-start justify-center pt-2 sm:items-center sm:pt-0">
           <div ref={boxRef} className="w-full max-w-sm" style={{ minHeight: mode === 'entrar' ? boxHeight : undefined }}>
-            <MiniBooth />
-            <div className="h-7 lg:hidden short:h-5 tiny:h-3" />
-            <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
-              <span
-                aria-hidden
-                className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
-                style={{ transform: mode === 'entrar' ? 'translateX(100%)' : 'none' }}
+            {resetting && (
+              <ResetPassword
+                initialEmail={email}
+                onBack={() => setResetting(false)}
+                onDone={(token, u) => {
+                  signIn(token, u)
+                  navigate('/estudio')
+                }}
               />
-              {(['criar', 'entrar'] as const).map((m) => (
-                <button
-                  key={m}
-                  role="tab"
-                  aria-selected={mode === m}
-                  onClick={() => {
-                    setMode(m)
-                    setError('')
-                  }}
-                  className={`relative rounded-full py-2.5 tiny:py-2 transition-colors duration-300 ${mode === m ? 'text-ink' : 'text-muted hover:text-ink'}`}
-                >
-                  {m === 'criar' ? 'Criar conta' : 'Entrar'}
-                </button>
-              ))}
-            </div>
-
-            <div key={mode} className="rise">
-              <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px] tiny:mt-3 tiny:text-[30px]">{creating ? 'Comece grátis' : 'Bom te ver de novo'}</h1>
-              <p className="mt-1 text-muted short:text-sm tiny:hidden">
-                {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
-              </p>
-            </div>
-
-            {/* Outside the keyed blocks: Google draws its button into this div once, so it must survive the tab switch. */}
-            {GOOGLE_CLIENT_ID && (
-              <>
-                <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5 tiny:mt-3" />
-                <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4 tiny:my-2.5">
-                  <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
-                </div>
-              </>
             )}
+            <div className={resetting ? 'hidden' : undefined}>
+              <MiniBooth />
+              <div className="h-7 lg:hidden short:h-5 tiny:h-3" />
+              <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
+                <span
+                  aria-hidden
+                  className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
+                  style={{
+                    transform: mode === 'entrar' ? 'translateX(100%)' : 'none',
+                  }}
+                />
+                {(['criar', 'entrar'] as const).map((m) => (
+                  <button
+                    key={m}
+                    role="tab"
+                    aria-selected={mode === m}
+                    onClick={() => {
+                      setMode(m)
+                      setError('')
+                    }}
+                    className={`relative rounded-full py-2.5 tiny:py-2 transition-colors duration-300 ${mode === m ? 'text-ink' : 'text-muted hover:text-ink'}`}
+                  >
+                    {m === 'criar' ? 'Criar conta' : 'Entrar'}
+                  </button>
+                ))}
+              </div>
 
-            <div key={`form-${mode}`} className="rise">
-              <form onSubmit={submit} className={`space-y-4 short:space-y-3 tiny:space-y-2 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
-                {creating && (
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium tiny:mb-1">Nome</span>
-                    <input
-                      id="name"
-                      className="field tiny:min-h-[42px]"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      maxLength={100}
-                      autoComplete="name"
-                    />
-                  </label>
-                )}
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium tiny:mb-1">E-mail</span>
-                  <input
-                    id="email"
-                    className="field tiny:min-h-[42px]"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                  />
-                </label>
-                <div>
-                  <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium tiny:mb-1">
-                    Senha
-                    {creating && <span className="font-normal text-muted">mínimo de 8 caracteres</span>}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="password"
-                      className="field pr-12 tiny:min-h-[42px]"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      minLength={creating ? 8 : undefined}
-                      autoComplete={creating ? 'new-password' : 'current-password'}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted hover:text-ink"
-                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                      title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden className="size-5">
-                        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" strokeLinejoin="round" />
-                        <circle cx="12" cy="12" r="3" />
-                        {showPassword && <path d="M4 20L20 4" strokeLinecap="round" />}
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
-                <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60 tiny:min-h-11">
-                  {busy ? <Spinner label={creating ? 'Criando a conta' : 'Entrando'} /> : creating ? 'Criar conta grátis' : 'Entrar'}
-                </button>
-              </form>
-
-              {creating && (
-                <p className="mt-4 text-center text-xs text-muted short:mt-3 tiny:mt-2">
-                  Ao criar a conta, você concorda com os{' '}
-                  <Link to="/termos" className="font-bold text-brand hover:underline">
-                    termos de uso
-                  </Link>{' '}
-                  e a{' '}
-                  <Link to="/privacidade" className="font-bold text-brand hover:underline">
-                    política de privacidade
-                  </Link>
-                  .
+              <div key={mode} className="rise">
+                <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px] tiny:mt-3 tiny:text-[30px]">
+                  {creating ? 'Comece grátis' : 'Bom te ver de novo'}
+                </h1>
+                <p className="mt-1 text-muted short:text-sm tiny:hidden">
+                  {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
                 </p>
+              </div>
+
+              {/* Outside the keyed blocks: Google draws its button into this div once, so it must survive the tab switch. */}
+              {GOOGLE_CLIENT_ID && (
+                <>
+                  <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5 tiny:mt-3" />
+                  <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4 tiny:my-2.5">
+                    <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
+                  </div>
+                </>
               )}
+
+              <div key={`form-${mode}`} className="rise">
+                <form onSubmit={submit} className={`space-y-4 short:space-y-3 tiny:space-y-2 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
+                  {creating && (
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-medium tiny:mb-1">Nome</span>
+                      <input
+                        id="name"
+                        className="field tiny:min-h-[42px]"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                        maxLength={100}
+                        autoComplete="name"
+                      />
+                    </label>
+                  )}
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium tiny:mb-1">E-mail</span>
+                    <input
+                      id="email"
+                      className="field tiny:min-h-[42px]"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                    />
+                  </label>
+                  <div>
+                    <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium tiny:mb-1">
+                      Senha
+                      {creating ? (
+                        <span className="font-normal text-muted">mínimo de 8 caracteres</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setError('')
+                            setResetting(true)
+                          }}
+                          className="font-bold text-brand hover:underline"
+                        >
+                          Esqueci minha senha
+                        </button>
+                      )}
+                    </label>
+                    <PasswordField id="password" value={password} onChange={setPassword} isNew={creating} className="tiny:min-h-[42px]" />
+                  </div>
+                  {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
+                  <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60 tiny:min-h-11">
+                    {busy ? <Spinner label={creating ? 'Criando a conta' : 'Entrando'} /> : creating ? 'Criar conta grátis' : 'Entrar'}
+                  </button>
+                </form>
+
+                {creating && (
+                  <p className="mt-4 text-center text-xs text-muted short:mt-3 tiny:mt-2">
+                    Ao criar a conta, você concorda com os{' '}
+                    <Link to="/termos" className="font-bold text-brand hover:underline">
+                      termos de uso
+                    </Link>{' '}
+                    e a{' '}
+                    <Link to="/privacidade" className="font-bold text-brand hover:underline">
+                      política de privacidade
+                    </Link>
+                    .
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

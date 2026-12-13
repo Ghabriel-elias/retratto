@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\EmailCode;
+use App\Mail\PasswordCode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -149,5 +150,61 @@ class AuthTest extends TestCase
 
         $this->postJson('/api/auth/google', ['credential' => 'x'])->assertStatus(422);
         $this->assertSame(0, User::count());
+    }
+
+    public function test_forgot_password_sends_a_code_and_the_code_sets_a_new_password(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create(['email' => 'ana@example.com', 'password' => 'antiga123']);
+        $old = $user->createToken('web')->plainTextToken;
+
+        $this->postJson('/api/password/forgot', ['email' => 'ANA@example.com'])->assertOk();
+        $code = null;
+        Mail::assertSent(PasswordCode::class, function (PasswordCode $m) use (&$code) {
+            $code = $m->code;
+
+            return $m->hasTo('ana@example.com');
+        });
+
+        $wrong = $code === '111111' ? '222222' : '111111';
+        $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $wrong, 'password' => 'nova12345'])
+            ->assertStatus(422)->assertJsonPath('errors.code.0', 'Código incorreto. Confira o e-mail e tente de novo.');
+        $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $code, 'password' => 'nova12345'])
+            ->assertOk()->assertJsonStructure(['token', 'user' => ['email']]);
+
+        // The old password and the old sessions stop working; the code can't be used twice.
+        $this->postJson('/api/login', ['email' => 'ana@example.com', 'password' => 'antiga123'])->assertStatus(422);
+        $this->postJson('/api/login', ['email' => 'ana@example.com', 'password' => 'nova12345'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($old)->getJson('/api/me')->assertUnauthorized();
+        $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $code, 'password' => 'outra1234'])->assertStatus(422);
+    }
+
+    public function test_forgot_password_does_not_reveal_whether_the_account_exists(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/password/forgot', ['email' => 'ninguem@example.com'])->assertOk()->assertJsonPath('ok', true);
+        Mail::assertNothingSent();
+    }
+
+    public function test_reset_codes_stop_after_five_wrong_tries(): void
+    {
+        Mail::fake();
+        User::factory()->create(['email' => 'ana@example.com']);
+        $this->postJson('/api/password/forgot', ['email' => 'ana@example.com']);
+        $code = null;
+        Mail::assertSent(PasswordCode::class, function (PasswordCode $m) use (&$code) {
+            $code = $m->code;
+
+            return true;
+        });
+        $wrong = $code === '111111' ? '222222' : '111111';
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $wrong, 'password' => 'nova12345'])->assertStatus(422);
+        }
+        $this->postJson('/api/password/reset', ['email' => 'ana@example.com', 'code' => $code, 'password' => 'nova12345'])
+            ->assertStatus(422)->assertJsonPath('errors.code.0', 'Esse código expirou. Peça um novo.');
     }
 }

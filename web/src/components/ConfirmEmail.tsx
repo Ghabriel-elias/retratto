@@ -1,22 +1,21 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { api, type User } from '../lib/api'
+import { emptyCode, RESEND_SECONDS } from '../lib/code'
+import { CodeBoxes } from './CodeBoxes'
 import { Spinner } from './Spinner'
-
-const DIGITS = 6
-const RESEND_SECONDS = 60
 
 /**
  * Accounts made with e-mail and password must confirm the e-mail before using the studio or buying credits.
  * Google accounts never see this: Google has already confirmed the address. Fits one screen on any device.
  */
 export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user: User, free: boolean) => void }) {
-  const [digits, setDigits] = useState<string[]>(() => Array(DIGITS).fill(''))
+  const [digits, setDigits] = useState(emptyCode)
+  const [focusKey, setFocusKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState<{ ok: boolean; text: string } | null>(null)
   const [wait, setWait] = useState(0)
-  const boxes = useRef<(HTMLInputElement | null)[]>([])
 
   useEffect(() => {
     if (!wait) return
@@ -32,47 +31,10 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
       onDone(r.user, r.free_photo)
     } catch (err) {
       setError((err as Error).message)
-      setDigits(Array(DIGITS).fill(''))
+      setDigits(emptyCode())
       setBusy(false)
-      // The boxes are disabled while checking; focus once they are enabled again.
-      setTimeout(() => boxes.current[0]?.focus())
+      setFocusKey((k) => k + 1)
     }
-  }
-
-  // Writes digits starting at a box (typing one, or pasting all six) and confirms as soon as the code is complete.
-  function fill(at: number, text: string) {
-    const typed = text.replace(/\D/g, '').slice(0, DIGITS - at).split('')
-    if (!typed.length) return
-    const next = [...digits]
-    typed.forEach((d, i) => (next[at + i] = d))
-    setDigits(next)
-    setError('')
-    const code = next.join('')
-    if (code.length === DIGITS) {
-      boxes.current[DIGITS - 1]?.blur()
-      verify(code)
-    } else {
-      boxes.current[Math.min(at + typed.length, DIGITS - 1)]?.focus()
-    }
-  }
-
-  function onKey(i: number, e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Backspace') {
-      e.preventDefault()
-      const next = [...digits]
-      if (next[i]) next[i] = ''
-      else if (i > 0) {
-        next[i - 1] = ''
-        boxes.current[i - 1]?.focus()
-      }
-      setDigits(next)
-    } else if (e.key === 'ArrowLeft' && i > 0) boxes.current[i - 1]?.focus()
-    else if (e.key === 'ArrowRight' && i < DIGITS - 1) boxes.current[i + 1]?.focus()
-  }
-
-  function onPaste(i: number, e: ClipboardEvent<HTMLInputElement>) {
-    e.preventDefault()
-    fill(i, e.clipboardData.getData('text'))
   }
 
   async function resend() {
@@ -81,7 +43,7 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
     setError('')
     try {
       const r = await api.resendCode()
-      setDigits(Array(DIGITS).fill(''))
+      setDigits(emptyCode())
       setSent(r.code_sent ? { ok: true, text: 'Código reenviado.' } : { ok: false, text: 'Não deu para enviar agora. Tente em alguns minutos.' })
       setWait(RESEND_SECONDS)
     } catch (err) {
@@ -107,37 +69,19 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
           Digite abaixo para liberar sua foto grátis.
         </p>
 
-        <fieldset disabled={busy} className="mt-6 short:mt-4">
-          <legend className="sr-only">Código de confirmação</legend>
-          <div className="mx-auto flex max-w-sm justify-center gap-1.5 sm:gap-2.5">
-            {digits.map((d, i) => (
-              <input
-                key={i}
-                ref={(el) => {
-                  boxes.current[i] = el
-                }}
-                aria-label={`Dígito ${i + 1} de ${DIGITS}`}
-                inputMode="numeric"
-                autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                autoFocus={i === 0}
-                maxLength={DIGITS}
-                value={d}
-                onChange={(e) => {
-                  // The box selects its digit on focus, so typing replaces it; keep only what is new.
-                  const v = e.target.value
-                  if (!v) return setDigits(digits.map((x, j) => (j === i ? '' : x)))
-                  fill(i, d && v.length === 2 ? v.replace(d, '') || d : v)
-                }}
-                onKeyDown={(e) => onKey(i, e)}
-                onPaste={(e) => onPaste(i, e)}
-                onFocus={(e) => e.target.select()}
-                className={`h-12 w-full max-w-14 min-w-0 flex-1 rounded-xl border-[1.5px] bg-white text-center text-2xl font-semibold transition outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 disabled:opacity-60 sm:h-14 ${
-                  error ? 'border-[#f87171]' : d ? 'border-brand/50' : 'border-line'
-                }`}
-              />
-            ))}
-          </div>
-        </fieldset>
+        <div className="mt-6 short:mt-4">
+          <CodeBoxes
+            digits={digits}
+            onChange={(d) => {
+              setDigits(d)
+              setError('')
+            }}
+            onComplete={verify}
+            invalid={Boolean(error)}
+            disabled={busy}
+            focusKey={focusKey}
+          />
+        </div>
 
         <div className="mt-3 flex min-h-6 items-center justify-center text-sm font-medium" aria-live="polite">
           {busy ? (
