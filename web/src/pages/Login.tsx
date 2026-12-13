@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Layout'
 import { MinLength, PasswordField, PasswordMatch } from '../components/PasswordField'
@@ -21,8 +21,8 @@ declare global {
 export function Login() {
   const { user, signIn } = useAuth()
   const navigate = useNavigate()
-  // Links can open straight on "Entrar" (/entrar?modo=entrar); otherwise it starts on "Criar conta".
-  const [mode, setMode] = useState<'entrar' | 'criar'>(() => (new URLSearchParams(location.search).get('modo') === 'entrar' ? 'entrar' : 'criar'))
+  // Opens on "Entrar", like most sites; "Criar conta" buttons around the site link to /entrar?modo=criar.
+  const [mode, setMode] = useState<'entrar' | 'criar'>(() => (new URLSearchParams(location.search).get('modo') === 'criar' ? 'criar' : 'entrar'))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,14 +34,6 @@ export function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const googleRef = useRef<HTMLDivElement>(null)
-  // "Entrar" has one field less. The box keeps the height of "Criar conta" so the tabs and title don't jump when switching.
-  const boxRef = useRef<HTMLDivElement>(null)
-  const [boxHeight, setBoxHeight] = useState<number>()
-
-  useLayoutEffect(() => {
-    if (mode === 'criar' && boxRef.current) setBoxHeight(boxRef.current.offsetHeight)
-  }, [mode])
-
   useEffect(() => {
     api.wake()
     const clientId = GOOGLE_CLIENT_ID
@@ -119,7 +111,7 @@ export function Login() {
         </div>
 
         <div className="flex flex-1 items-start justify-center pt-2 sm:items-center sm:pt-0">
-          <div ref={boxRef} className="w-full max-w-sm" style={{ minHeight: mode === 'entrar' ? boxHeight : undefined }}>
+          <div className="w-full max-w-sm">
             {resetting && (
               <ResetPassword
                 initialEmail={email}
@@ -133,32 +125,8 @@ export function Login() {
             <div className={resetting ? 'hidden' : undefined}>
               <MiniBooth />
               <div className="h-7 lg:hidden short:h-5 tiny:h-3" />
-              <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
-                <span
-                  aria-hidden
-                  className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
-                  style={{
-                    transform: mode === 'entrar' ? 'translateX(100%)' : 'none',
-                  }}
-                />
-                {(['criar', 'entrar'] as const).map((m) => (
-                  <button
-                    key={m}
-                    role="tab"
-                    aria-selected={mode === m}
-                    onClick={() => {
-                      setMode(m)
-                      setError('')
-                    }}
-                    className={`relative rounded-full py-2.5 tiny:py-2 transition-colors duration-300 ${mode === m ? 'text-ink' : 'text-muted hover:text-ink'}`}
-                  >
-                    {m === 'criar' ? 'Criar conta' : 'Entrar'}
-                  </button>
-                ))}
-              </div>
-
               <div key={`${mode}-${passwordStep}`} className="rise">
-                <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px] tiny:mt-3 tiny:text-[30px]">
+                <h1 className="display text-[44px] short:text-[36px] tiny:text-[30px]">
                   {passwordStep ? 'Crie sua senha' : creating ? 'Comece grátis' : 'Bom te ver de novo'}
                 </h1>
                 {passwordStep ? (
@@ -291,6 +259,24 @@ export function Login() {
                       política de privacidade
                     </Link>
                     .
+                  </p>
+                )}
+
+                {/* The usual way to switch: a link under the form instead of tabs on top. */}
+                {!passwordStep && (
+                  <p className="mt-6 text-center text-sm text-muted short:mt-4 tiny:mt-3">
+                    {creating ? 'Já tem conta?' : 'Não tem conta?'}{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode(creating ? 'entrar' : 'criar')
+                        setStep(1)
+                        setError('')
+                      }}
+                      className="font-bold text-brand hover:underline"
+                    >
+                      {creating ? 'Entrar' : 'Criar conta grátis'}
+                    </button>
                   </p>
                 )}
               </div>

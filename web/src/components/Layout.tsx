@@ -119,7 +119,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </>
             ) : (
               <>
-                <Link to="/entrar" className="hover:text-brand">Criar conta grátis</Link>
+                <Link to="/entrar?modo=criar" className="hover:text-brand">Criar conta grátis</Link>
                 <Link to="/entrar" className="hover:text-brand">Entrar</Link>
               </>
             )}

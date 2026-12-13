@@ -20,7 +20,7 @@ const FAQ = [
 export function Home() {
   const { user } = useAuth()
   const [person, setPerson] = useState<ExamplePerson>('ana')
-  const cta = user ? '/estudio' : '/entrar'
+  const cta = user ? '/estudio' : '/entrar?modo=criar'
 
   useEffect(() => {
     // The free server sleeps when idle; start waking it while the visitor reads.
