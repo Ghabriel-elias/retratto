@@ -10,7 +10,7 @@ import { examplePhoto, exampleSelfie, PEOPLE, STYLE_INFO, STYLE_ORDER, type Exam
 const FAQ = [
   ['A foto fica parecida comigo?', 'A IA mantém seus traços, tom de pele, barba e cabelo. Com selfies de frente e boa luz o resultado fica melhor. Se algum estilo falhar, o crédito volta para você.'],
   ['O que acontece com as minhas selfies?', 'São usadas só para gerar as fotos e não ficam guardadas. As fotos prontas ficam em Minhas fotos por 72 horas e depois são apagadas.'],
-  ['Quais estilos existem?', 'São 15 ocasiões, entre elas LinkedIn, 3x4, formatura, saúde, advocacia, imóveis, beleza, tecnologia, gastronomia e agro. Em cada uma você escolhe o fundo, a roupa e a expressão, o que dá mais de 450 combinações. Sem ideia? O botão Aleatório monta uma para você.'],
+  ['Quais estilos existem?', 'São 15 ocasiões, entre elas LinkedIn, 3x4, formatura, saúde, advocacia, imóveis, beleza, tecnologia, gastronomia e agro. Em cada uma você escolhe o fundo, a roupa e a expressão. Sem ideia? O botão Aleatório monta uma para você.'],
   ['Quanto custa?', 'Toda conta nova ganha 1 foto grátis, no estilo que você quiser, depois de confirmar o e-mail. Depois, cada foto usa 1 crédito, e você compra créditos por Pix: 5 fotos por R$ 10 ou 10 fotos por R$ 15. Os créditos não vencem.'],
   ['Serve para RG ou passaporte?', 'Não. A foto 3x4 é para currículo, crachá e cadastros. Documentos oficiais pedem a foto tirada pelo próprio órgão.'],
   ['Quanto tempo demora?', 'De 10 a 30 segundos por pedido. Se ninguém usou o site nos últimos minutos, o primeiro acesso pode levar até um minuto.'],
@@ -47,7 +47,7 @@ export function Home() {
             <dl className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-5 lg:pb-2">
               {[
                 ['10 a 30 s', 'por pedido'],
-                ['450+', 'combinações de estilo'],
+                ['15', 'ocasiões de foto'],
                 ['72 h', 'e as fotos são apagadas'],
               ].map(([v, l]) => (
                 <div key={v} className="border-l-2 border-white/40 pl-3">

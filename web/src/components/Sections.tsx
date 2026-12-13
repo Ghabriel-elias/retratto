@@ -263,7 +263,7 @@ function Toast({ p, style, className }: Faded & { className: string }) {
 const COMPARE = [
   ['Tempo', 'Agendar, ir até lá e esperar a edição', 'Segundos'],
   ['Onde', 'No estúdio, na hora marcada', 'Do celular, de onde você estiver'],
-  ['Estilos', 'Uma roupa, um fundo', 'Mais de 450 combinações de fundo, roupa e expressão'],
+  ['Estilos', 'Uma roupa, um fundo', '15 ocasiões, com fundo, roupa e expressão à sua escolha'],
   ['Não gostou?', 'Marcar outra sessão', 'Gerar de novo na hora'],
 ]
 

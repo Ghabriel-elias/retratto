@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { examplePhoto, exampleSelfie, PEOPLE, STYLE_ORDER, type ExamplePerson } from '../lib/examples'
+import { useStyles } from '../lib/queries'
 import { Eyebrow } from './Sections'
+import { Bone } from './Skeletons'
+import { DiceIcon, OccasionPicture, Pick } from './StylePicker'
 
 // Feature rows: text on one side, a small picture of the product on the other, alternating sides.
 // Only features the app really has today.
@@ -21,10 +24,11 @@ export function Features() {
         <Row
           flip
           kicker="Do seu jeito"
-          title="Mais de 450 combinações, não cinco fotos prontas"
-          text="Escolha a ocasião e ajuste o fundo, a roupa e a expressão de cada foto. Quer mais de uma versão do mesmo estilo? É só tocar no +."
-          points={['15 ocasiões, do LinkedIn e da formatura à saúde, à advocacia e ao agro', 'Sem ideia? O botão Aleatório monta uma combinação para você']}
+          title="Você escolhe o fundo, a roupa e a expressão"
+          text="Escolha a ocasião e ajuste cada foto. Quer mais de uma versão do mesmo estilo? É só tocar no +. Experimente ao lado: são as mesmas opções do estúdio."
+          points={['15 ocasiões, do LinkedIn e da formatura à saúde, à advocacia e ao agro', '29 fundos e 28 roupas, com opções que combinam com cada ocasião', 'Sem ideia? O botão Aleatório monta uma combinação para você']}
           picture={<Customize />}
+          interactive
         />
         <Row
           kicker="Semelhança"
@@ -32,6 +36,7 @@ export function Features() {
           text="A roupa, o fundo e a luz mudam. Os seus traços, o tom de pele, o cabelo e a barba continuam os seus."
           points={['Selfies de frente e com boa luz dão o melhor resultado', 'Se um estilo falhar, o crédito volta para você']}
           picture={<Likeness />}
+          interactive
         />
         <Row
           flip
@@ -53,7 +58,23 @@ export function Features() {
   )
 }
 
-function Row({ kicker, title, text, points, picture, flip = false }: { kicker: string; title: string; text: string; points: string[]; picture: ReactNode; flip?: boolean }) {
+function Row({
+  kicker,
+  title,
+  text,
+  points,
+  picture,
+  flip = false,
+  interactive = false,
+}: {
+  kicker: string
+  title: string
+  text: string
+  points: string[]
+  picture: ReactNode
+  flip?: boolean
+  interactive?: boolean
+}) {
   return (
     <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
       <div className={flip ? 'lg:order-last' : ''}>
@@ -69,7 +90,7 @@ function Row({ kicker, title, text, points, picture, flip = false }: { kicker: s
           ))}
         </ul>
       </div>
-      <div aria-hidden="true" className="grid min-h-80 place-items-center rounded-[28px] bg-brand-soft p-5 sm:p-10">
+      <div aria-hidden={interactive ? undefined : true} className="grid min-h-80 place-items-center rounded-[28px] bg-brand-soft p-5 sm:p-10">
         {picture}
       </div>
     </div>
@@ -150,62 +171,94 @@ function Speed() {
   )
 }
 
-const SWATCHES: [string, string][] = [
-  ['Cinza', '#c9c4c2'],
-  ['Escritório', 'linear-gradient(135deg,#d9e4e0,#9fb4ad)'],
-  ['Azul', '#27477a'],
-  ['Cidade', 'linear-gradient(135deg,#b8c2cc,#6f7d8c)'],
-  ['Biblioteca', 'linear-gradient(135deg,#a8784c,#5c3a22)'],
-  ['Tijolos', '#a4513c'],
-]
-const OUTFITS = ['Blazer', 'Terno', 'Camisa social', 'Blusa social', 'Suéter']
+const DEMO_OCCASIONS = ['linkedin', 'formatura', 'saude', 'advocacia', 'tecnologia', 'agro']
 
-// A still of the studio's order builder: one LinkedIn photo with its background, outfit and expression.
+// The real order builder from the studio, fed by the real catalog, so the home page shows exactly what the app offers.
 function Customize() {
-  const { ref, tick } = useTicker(12, 900)
-  const bg = tick % SWATCHES.length
-  const outfit = Math.floor(tick / 2) % OUTFITS.length
-  return (
-    <div ref={ref} className="w-full max-w-md">
+  const { data: catalog } = useStyles()
+  const [occasionId, setOccasionId] = useState('linkedin')
+  const [choice, setChoice] = useState<{ background?: string; outfit?: string; expression?: string }>({})
+  const [rolls, setRolls] = useState(0)
+  const occasions = catalog?.occasions.filter((o) => DEMO_OCCASIONS.includes(o.id)) ?? []
+  const o = occasions.find((x) => x.id === occasionId)
+
+  if (!catalog || !o) {
+    return (
       <Window label="nova foto · monte suas fotos">
-        <div className="flex gap-4">
-          <div className="print w-24 shrink-0 p-1 pb-1.5">
-            <img src={examplePhoto('ana', 'linkedin')} alt="" loading="lazy" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-brand text-xs font-bold text-white">1</span>
-              LinkedIn
-            </p>
-            <p className="mt-3 text-xs font-medium text-muted">Fundo · {SWATCHES[bg][0]}</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {SWATCHES.map(([name, color], i) => (
-                <span
-                  key={name}
-                  className={`size-6 rounded-full ring-offset-2 transition ${i === bg ? 'ring-2 ring-brand' : 'ring-1 ring-line'}`}
-                  style={{ background: color }}
-                />
-              ))}
-            </div>
-            <p className="mt-3 text-xs font-medium text-muted">Roupa</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {OUTFITS.slice(0, 4).map((name, i) => (
-                <span
-                  key={name}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${i === outfit % 4 ? 'bg-brand text-white' : 'bg-[#f5f9fc] text-muted ring-1 ring-line'}`}
-                >
-                  {name}
-                </span>
-              ))}
+        <div className="space-y-3">
+          <Bone className="h-9 w-full" />
+          <div className="flex gap-3">
+            <Bone className="aspect-[3/4] w-24 rounded-lg" />
+            <div className="flex-1 space-y-2">
+              <Bone className="h-5 w-32" />
+              <Bone className="h-4 w-44" />
             </div>
           </div>
-        </div>
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm">
-          <span className="text-muted">Expressão · Sorriso leve</span>
-          <span className="font-semibold text-brand">Aleatório</span>
+          <Bone className="h-11 w-full" />
+          <Bone className="h-11 w-full" />
+          <Bone className="h-11 w-full" />
         </div>
       </Window>
-    </div>
+    )
+  }
+
+  const background = choice.background ?? o.backgrounds[0]
+  const outfit = choice.outfit ?? o.outfits[0]
+  const expression = choice.expression ?? o.expressions[0]
+  const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
+
+  return (
+    <Window label="nova foto · monte suas fotos">
+      <div role="tablist" aria-label="Ocasiões" className="flex flex-wrap gap-1.5">
+        {occasions.map((x) => (
+          <button
+            key={x.id}
+            role="tab"
+            aria-selected={x.id === o.id}
+            onClick={() => {
+              setOccasionId(x.id)
+              setChoice({})
+            }}
+            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              x.id === o.id ? 'bg-brand text-white' : 'bg-[#f5f9fc] text-muted ring-1 ring-line hover:text-ink'
+            }`}
+          >
+            {x.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 rounded-xl bg-[#f5f9fc] p-3 ring-1 ring-line">
+        <div className="flex items-start gap-3">
+          <div className="w-20 shrink-0">
+            <OccasionPicture id={o.id} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <b className="block truncate">{o.name}</b>
+            <p className="text-xs text-muted">{o.description}</p>
+            <button
+              onClick={() => {
+                setChoice({ background: pick(o.backgrounds), outfit: pick(o.outfits), expression: pick(o.expressions) })
+                setRolls((n) => n + 1)
+              }}
+              title="Sortear fundo, roupa e expressão"
+              className="mt-2.5 flex min-h-9 items-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(3_30_50/0.7)] transition hover:bg-brand-deep active:translate-y-px"
+            >
+              <DiceIcon rolls={rolls} />
+              Aleatório
+            </button>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-2">
+          <Pick label="Fundo" value={background} options={o.backgrounds} names={catalog.backgrounds} onChange={(v) => setChoice((c) => ({ ...c, background: v }))} />
+          <Pick label="Roupa" value={outfit} options={o.outfits} names={catalog.outfits} onChange={(v) => setChoice((c) => ({ ...c, outfit: v }))} />
+          <Pick label="Expressão" value={expression} options={o.expressions} names={catalog.expressions} onChange={(v) => setChoice((c) => ({ ...c, expression: v }))} />
+        </div>
+      </div>
+      <p className="mt-3 text-xs text-muted">
+        A foto é um exemplo da ocasião. No estúdio, a IA gera a sua com as escolhas acima.
+      </p>
+    </Window>
   )
 }
 
