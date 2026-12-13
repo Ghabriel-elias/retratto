@@ -1,9 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { api, type User } from '../lib/api'
-import { useAuth } from '../lib/auth'
 import { Spinner } from './Spinner'
 
+const DIGITS = 6
 const RESEND_SECONDS = 60
 
 /**
@@ -11,14 +10,13 @@ const RESEND_SECONDS = 60
  * Google accounts never see this: Google has already confirmed the address. Fits one screen on any device.
  */
 export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user: User, free: boolean) => void }) {
-  const { signOut } = useAuth()
-  const navigate = useNavigate()
-  const [code, setCode] = useState('')
+  const [digits, setDigits] = useState<string[]>(() => Array(DIGITS).fill(''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState<{ ok: boolean; text: string } | null>(null)
   const [wait, setWait] = useState(0)
+  const boxes = useRef<(HTMLInputElement | null)[]>([])
 
   useEffect(() => {
     if (!wait) return
@@ -26,8 +24,7 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
     return () => clearTimeout(t)
   }, [wait])
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
+  async function verify(code: string) {
     setBusy(true)
     setError('')
     try {
@@ -35,8 +32,47 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
       onDone(r.user, r.free_photo)
     } catch (err) {
       setError((err as Error).message)
+      setDigits(Array(DIGITS).fill(''))
       setBusy(false)
+      // The boxes are disabled while checking; focus once they are enabled again.
+      setTimeout(() => boxes.current[0]?.focus())
     }
+  }
+
+  // Writes digits starting at a box (typing one, or pasting all six) and confirms as soon as the code is complete.
+  function fill(at: number, text: string) {
+    const typed = text.replace(/\D/g, '').slice(0, DIGITS - at).split('')
+    if (!typed.length) return
+    const next = [...digits]
+    typed.forEach((d, i) => (next[at + i] = d))
+    setDigits(next)
+    setError('')
+    const code = next.join('')
+    if (code.length === DIGITS) {
+      boxes.current[DIGITS - 1]?.blur()
+      verify(code)
+    } else {
+      boxes.current[Math.min(at + typed.length, DIGITS - 1)]?.focus()
+    }
+  }
+
+  function onKey(i: number, e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace') {
+      e.preventDefault()
+      const next = [...digits]
+      if (next[i]) next[i] = ''
+      else if (i > 0) {
+        next[i - 1] = ''
+        boxes.current[i - 1]?.focus()
+      }
+      setDigits(next)
+    } else if (e.key === 'ArrowLeft' && i > 0) boxes.current[i - 1]?.focus()
+    else if (e.key === 'ArrowRight' && i < DIGITS - 1) boxes.current[i + 1]?.focus()
+  }
+
+  function onPaste(i: number, e: ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault()
+    fill(i, e.clipboardData.getData('text'))
   }
 
   async function resend() {
@@ -45,23 +81,14 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
     setError('')
     try {
       const r = await api.resendCode()
-      setCode('')
-      setSent(
-        r.code_sent
-          ? { ok: true, text: 'Código novo enviado. Pode levar 1 minuto; confira também o spam.' }
-          : { ok: false, text: 'Não conseguimos enviar o e-mail agora. Tente mais tarde ou entre com o Google, que confirma na hora.' },
-      )
+      setDigits(Array(DIGITS).fill(''))
+      setSent(r.code_sent ? { ok: true, text: 'Código reenviado. Confira também o spam.' } : { ok: false, text: 'Não deu para enviar agora. Tente em alguns minutos.' })
       setWait(RESEND_SECONDS)
     } catch (err) {
       setSent({ ok: false, text: (err as Error).message })
     } finally {
       setSending(false)
     }
-  }
-
-  async function switchToGoogle() {
-    await signOut()
-    navigate('/entrar?modo=entrar')
   }
 
   return (
@@ -80,59 +107,78 @@ export function ConfirmEmailScreen({ user, onDone }: { user: User; onDone: (user
           Digite abaixo para liberar sua foto grátis.
         </p>
 
-        <form onSubmit={submit} className="mt-6 short:mt-4">
-          <input
-            aria-label="Código de confirmação"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            maxLength={6}
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value.replace(/\D/g, ''))
-              setError('')
-            }}
-            placeholder="000000"
-            className="field text-center text-2xl font-semibold tracking-[0.5em] placeholder:text-line"
-          />
-          {error && (
-            <p role="alert" className="mt-2 text-sm font-medium text-[#991b1b]">
-              {error}
-            </p>
-          )}
-          <button disabled={busy || code.length !== 6} className="btn mt-3 w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-50">
-            {busy ? <Spinner label="Confirmando" /> : 'Confirmar e-mail'}
-          </button>
-        </form>
+        <fieldset disabled={busy} className="mt-6 short:mt-4">
+          <legend className="sr-only">Código de confirmação</legend>
+          <div className="mx-auto flex max-w-sm justify-center gap-1.5 sm:gap-2.5">
+            {digits.map((d, i) => (
+              <input
+                key={i}
+                ref={(el) => {
+                  boxes.current[i] = el
+                }}
+                aria-label={`Dígito ${i + 1} de ${DIGITS}`}
+                inputMode="numeric"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                autoFocus={i === 0}
+                maxLength={DIGITS}
+                value={d}
+                onChange={(e) => {
+                  // The box selects its digit on focus, so typing replaces it; keep only what is new.
+                  const v = e.target.value
+                  if (!v) return setDigits(digits.map((x, j) => (j === i ? '' : x)))
+                  fill(i, d && v.length === 2 ? v.replace(d, '') || d : v)
+                }}
+                onKeyDown={(e) => onKey(i, e)}
+                onPaste={(e) => onPaste(i, e)}
+                onFocus={(e) => e.target.select()}
+                className={`h-12 w-full max-w-14 min-w-0 flex-1 rounded-xl border-[1.5px] bg-white text-center text-2xl font-semibold transition outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 disabled:opacity-60 sm:h-14 ${
+                  error ? 'border-[#f87171]' : d ? 'border-brand/50' : 'border-line'
+                }`}
+              />
+            ))}
+          </div>
+        </fieldset>
 
-        <div className="mt-5 border-t border-line pt-4 short:mt-4">
-          <p className="text-sm text-muted">
-            Não chegou?{' '}
-            <button
-              type="button"
-              onClick={resend}
-              disabled={sending || wait > 0}
-              className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline disabled:cursor-default disabled:text-muted disabled:no-underline"
-            >
-              {sending ? (
-                <>
-                  <Spinner label="Enviando" /> Enviando
-                </>
-              ) : wait > 0 ? (
-                `Reenviar em ${wait} s`
-              ) : (
-                'Enviar de novo'
-              )}
-            </button>
-          </p>
+        <div className="mt-3 flex min-h-6 items-center justify-center text-sm font-medium" aria-live="polite">
+          {busy ? (
+            <span className="inline-flex items-center gap-2 text-muted">
+              <Spinner label="Confirmando" /> Confirmando
+            </span>
+          ) : error ? (
+            <span role="alert" className="text-[#991b1b]">
+              {error}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-4 border-t border-line pt-5 short:mt-3 short:pt-4">
+          <p className="text-sm text-muted">Não recebeu o código?</p>
+          <button
+            type="button"
+            onClick={resend}
+            disabled={sending || wait > 0}
+            className="btn mt-2 min-h-10 bg-white px-5 text-sm text-brand ring-1 ring-line hover:ring-brand/40 disabled:cursor-default disabled:text-muted disabled:hover:ring-line"
+          >
+            {sending ? (
+              <>
+                <Spinner label="Enviando" /> Enviando
+              </>
+            ) : wait > 0 ? (
+              <span className="tabular-nums">Reenviar em {wait} s</span>
+            ) : (
+              'Reenviar código'
+            )}
+          </button>
           {sent && (
-            <p role="status" className={`mt-2 rounded-xl px-3 py-2 text-sm font-medium ${sent.ok ? 'bg-[#ecfdf3] text-[#1d6b37]' : 'bg-[#fef2f2] text-[#991b1b]'}`}>
+            <p role="status" className={`mt-3 inline-flex items-center gap-1.5 text-sm font-medium ${sent.ok ? 'text-[#1d6b37]' : 'text-[#991b1b]'}`}>
+              {sent.ok && (
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="size-4 shrink-0">
+                  <path d="M5 10.5l3.2 3.2L15 6.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
               {sent.text}
             </p>
           )}
-          <button type="button" onClick={switchToGoogle} className="mt-3 text-sm text-muted hover:text-ink">
-            Prefere o Google? <span className="font-semibold text-brand">Entrar com o Google</span> confirma na hora.
-          </button>
         </div>
       </div>
     </div>
