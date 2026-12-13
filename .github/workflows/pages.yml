@@ -47,3 +47,26 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Pages has published files empty before; compare every file on the live site with the build.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Every published file matches the build
+        run: |
+          mkdir site && tar -xf artifact.tar -C site && cd site
+          for attempt in 1 2 3 4; do
+            sleep 30
+            bad=0
+            while read -r f; do
+              live=$(curl -s -o /dev/null -w '%{size_download}' "https://retratto.com.br/${f#./}?verify=$GITHUB_RUN_ID-$attempt")
+              [ "$live" = "$(stat -c %s "$f")" ] || { echo "::warning::$f live=$live build=$(stat -c %s "$f")"; bad=1; }
+            done < <(find . -type f)
+            [ $bad = 0 ] && { echo "All files match"; exit 0; }
+          done
+          echo "::error::The live site differs from the build. Re-run the workflow."
+          exit 1
