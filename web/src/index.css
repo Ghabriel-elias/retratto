@@ -6,6 +6,9 @@
    LAYOUT  laptop: blue band with title across the top and the strip full width beneath; phone: title, selfie, 3x2 grid */
 @import "tailwindcss";
 
+/* Short windows (laptops, browser with toolbars): screens that must fit in one view tighten their spacing. */
+@custom-variant short (@media (max-height: 820px));
+
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Archivo", "Arial Narrow", "Segoe UI", sans-serif;

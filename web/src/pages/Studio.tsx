@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import { Link, Navigate } from 'react-router-dom'
 import { RevealDialog, type Reveal } from '../components/PhotoViews'
 import { OccasionGridSkeleton, StudioSkeleton } from '../components/Skeletons'
+import { Spinner } from '../components/Spinner'
 import { api, type Choice, type Occasion, type Photo, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
@@ -341,24 +342,35 @@ export function Studio() {
             </span>
           </label>
           <div className="flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
-            <button
-              disabled={!canGenerate}
-              onClick={generate}
-              className="btn bg-brand text-white hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-brand/40"
-            >
-              {generating ? 'Revelando suas fotos…' : `Gerar ${total || ''} ${total === 1 ? 'foto' : 'fotos'}`}
-            </button>
-            <span className="text-xs text-muted">
-              {notEnough
-                ? user.credits
-                  ? `Você tem ${user.credits} ${user.credits === 1 ? 'crédito' : 'créditos'} para ${total} fotos.`
-                  : 'Você está sem créditos.'
-                : missing || `Usa ${total} ${total === 1 ? 'crédito' : 'créditos'}.`}
-            </span>
-            {notEnough && (
-              <Link to="/creditos" className="text-xs font-semibold text-brand hover:underline">
-                Comprar créditos
-              </Link>
+            {notEnough && !generating ? (
+              // Without enough credits the main action becomes buying them, instead of a dead grey button.
+              <>
+                <Link to="/creditos" className="btn bg-brand text-white hover:bg-brand-deep">
+                  Comprar créditos
+                </Link>
+                <span className="text-xs text-muted sm:text-right">
+                  {user.credits
+                    ? `Você tem ${user.credits} ${user.credits === 1 ? 'crédito' : 'créditos'} para ${total} fotos. Tire ${total - user.credits} do pedido ou compre mais.`
+                    : 'Você está sem créditos. Pacotes a partir de R$ 1,50 por foto.'}
+                </span>
+              </>
+            ) : (
+              <>
+                <button
+                  disabled={!canGenerate}
+                  onClick={generate}
+                  className="btn bg-brand text-white hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-brand/40"
+                >
+                  {generating ? (
+                    <>
+                      <Spinner label="Revelando suas fotos" /> Revelando suas fotos
+                    </>
+                  ) : (
+                    `Gerar ${total || ''} ${total === 1 ? 'foto' : 'fotos'}`
+                  )}
+                </button>
+                <span className="text-xs text-muted sm:text-right">{missing || `Usa ${total} ${total === 1 ? 'crédito' : 'créditos'}.`}</span>
+              </>
             )}
           </div>
         </div>
@@ -502,7 +514,7 @@ function ConfirmEmail({ email, onDone }: { email: string; onDone: (user: User, f
           className="field w-36 text-center text-lg font-semibold tracking-[0.3em]"
         />
         <button disabled={busy || code.length !== 6} className="btn bg-brand text-white hover:bg-brand-deep disabled:opacity-50">
-          {busy ? '…' : 'Confirmar'}
+          {busy ? <Spinner label="Confirmando" /> : 'Confirmar'}
         </button>
       </div>
     </form>

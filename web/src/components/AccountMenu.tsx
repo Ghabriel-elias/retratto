@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Spinner } from './Spinner'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { creditsLabel } from '../lib/format'
@@ -112,7 +113,7 @@ export function AccountMenu({ light }: { light: boolean }) {
                   onClick={deleteAccount}
                   className="btn min-h-9 flex-1 bg-ink px-3 text-sm whitespace-nowrap text-white hover:bg-black disabled:opacity-60"
                 >
-                  {deleting ? 'Excluindo…' : 'Sim, excluir'}
+                  {deleting ? <Spinner label="Excluindo" /> : 'Sim, excluir'}
                 </button>
                 <button
                   disabled={deleting}

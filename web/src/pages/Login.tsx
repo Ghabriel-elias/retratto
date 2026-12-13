@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Layout'
+import { Spinner } from '../components/Spinner'
 import { api, GOOGLE_CLIENT_ID } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { examplePhoto, exampleSelfie, OCCASION_NAMES, type ExamplePerson } from '../lib/examples'
@@ -90,23 +91,20 @@ export function Login() {
   const creating = mode === 'criar'
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden">
       <Booth />
 
-      <div className="flex flex-col px-5 py-6 sm:px-10">
-        <div className="flex items-center justify-between lg:justify-end">
-          <span className="lg:hidden">
-            <Logo />
-          </span>
-          <Link to="/" className="text-sm font-medium text-muted hover:text-brand">
-            ← Voltar ao início
-          </Link>
+      {/* On a computer the whole screen fits the window; only a very small window scrolls this column. */}
+      <div className="relative flex flex-col px-5 py-6 sm:px-10 lg:overflow-y-auto short:py-4">
+        {/* Phones have no side panel, so the logo (a link home) sits on top. */}
+        <div className="lg:hidden">
+          <Logo />
         </div>
 
         <div className="flex flex-1 items-start justify-center pt-2 sm:items-center sm:pt-0">
           <div ref={boxRef} className="w-full max-w-sm" style={{ minHeight: mode === 'entrar' ? boxHeight : undefined }}>
             <MiniBooth />
-            <div className="h-7 lg:hidden" />
+            <div className="h-7 lg:hidden short:h-5" />
             <div className="relative grid grid-cols-2 rounded-full bg-[#eaf2f8] p-1 text-sm font-semibold" role="tablist">
               <span
                 aria-hidden
@@ -130,8 +128,8 @@ export function Login() {
             </div>
 
             <div key={mode} className="rise">
-              <h1 className="display mt-8 text-[44px]">{creating ? 'Comece grátis' : 'Bom te ver de novo'}</h1>
-              <p className="mt-1 text-muted">
+              <h1 className="display mt-8 text-[44px] short:mt-5 short:text-[36px]">{creating ? 'Comece grátis' : 'Bom te ver de novo'}</h1>
+              <p className="mt-1 text-muted short:text-sm">
                 {creating ? 'Leva 20 segundos. Confirme o e-mail e ganhe 1 foto grátis.' : 'Entre para ver suas fotos e criar novas.'}
               </p>
             </div>
@@ -139,15 +137,15 @@ export function Login() {
             {/* Outside the keyed blocks: Google draws its button into this div once, so it must survive the tab switch. */}
             {GOOGLE_CLIENT_ID && (
               <>
-                <div ref={googleRef} className="mt-7 flex min-h-11 justify-center" />
-                <div className="my-6 flex items-center gap-3 text-sm text-muted">
+                <div ref={googleRef} className="mt-7 flex min-h-11 justify-center short:mt-5" />
+                <div className="my-6 flex items-center gap-3 text-sm text-muted short:my-4">
                   <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
                 </div>
               </>
             )}
 
             <div key={`form-${mode}`} className="rise">
-              <form onSubmit={submit} className={`space-y-4 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
+              <form onSubmit={submit} className={`space-y-4 short:space-y-3 ${GOOGLE_CLIENT_ID ? '' : 'mt-7'}`}>
                 {creating && (
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-medium">Nome</span>
@@ -175,8 +173,9 @@ export function Login() {
                   />
                 </label>
                 <div>
-                  <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
+                  <label htmlFor="password" className="mb-1.5 flex justify-between text-sm font-medium">
                     Senha
+                    {creating && <span className="font-normal text-muted">mínimo de 8 caracteres</span>}
                   </label>
                   <div className="relative">
                     <input
@@ -198,16 +197,15 @@ export function Login() {
                       {showPassword ? 'Ocultar' : 'Mostrar'}
                     </button>
                   </div>
-                  {creating && <span className="mt-1 block text-sm text-muted">Mínimo de 8 caracteres.</span>}
                 </div>
                 {error && <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand-deep">{error}</p>}
                 <button disabled={busy} className="btn w-full bg-brand text-white hover:bg-brand-deep disabled:opacity-60">
-                  {busy ? 'Aguarde…' : creating ? 'Criar conta grátis' : 'Entrar'}
+                  {busy ? <Spinner label={creating ? 'Criando a conta' : 'Entrando'} /> : creating ? 'Criar conta grátis' : 'Entrar'}
                 </button>
               </form>
 
               {creating && (
-                <p className="mt-4 text-center text-xs text-muted">
+                <p className="mt-4 text-center text-xs text-muted short:mt-3">
                   Ao criar a conta, você concorda com os{' '}
                   <Link to="/termos" className="underline hover:text-brand">
                     termos de uso
@@ -291,7 +289,7 @@ function PrintStack({ n }: { n: number }) {
 function MiniBooth() {
   const n = useShot()
   return (
-    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-brand py-4 pl-5 text-white lg:hidden">
+    <div className="mt-5 flex h-[176px] items-center gap-2 overflow-hidden rounded-3xl bg-brand py-4 pl-5 text-white lg:hidden short:hidden">
       <div className="flex-1">
         <p className="display text-[30px]">Sua primeira foto é grátis</p>
         <p key={n} className="rise mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
@@ -313,40 +311,45 @@ function Booth() {
   const [who, style] = shot(n)
 
   return (
-    <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-brand text-white lg:flex">
-      <div className="px-12 pt-8">
+    <aside className="relative hidden h-dvh flex-col overflow-hidden bg-brand text-white lg:flex">
+      <div className="px-12 pt-8 short:pt-6">
         <Logo light />
-        <h2 className="display mt-14 max-w-[13ch] text-[60px]">Sua primeira foto é grátis</h2>
-        <p className="mt-4 max-w-sm text-lg text-white/85">Escolha o estilo que quiser entre 15 ocasiões e veja o resultado com a sua cara.</p>
+        <h2 className="display mt-14 max-w-[13ch] text-[60px] short:mt-8 short:text-[44px]">Sua primeira foto é grátis</h2>
+        <p className="mt-4 max-w-sm text-lg text-white/85 short:mt-3 short:text-base">
+          Escolha o estilo que quiser entre 15 ocasiões e veja o resultado com a sua cara.
+        </p>
       </div>
 
-      <div className="relative mx-auto my-auto h-[420px] w-full max-w-[460px]">
-        <div className="absolute top-2 right-6">
-          <PrintStack n={n} />
-        </div>
+      {/* The scene keeps its size and is scaled to whatever height is left, so it never pushes the page into a scroll. */}
+      <div className="grid min-h-0 flex-1 place-items-center">
+        <div className="relative h-[420px] w-full max-w-[460px] short:scale-[0.72]">
+          <div className="absolute top-2 right-6">
+            <PrintStack n={n} />
+          </div>
 
-        <div
-          key={`label-${n}`}
-          className="rise absolute right-10 bottom-0 z-40 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg"
-          style={{ animationDelay: '0.5s' }}
-        >
-          <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] text-white">✓</span>
-          {OCCASION_NAMES[style]}
-        </div>
+          <div
+            key={`label-${n}`}
+            className="rise absolute right-10 bottom-0 z-40 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg"
+            style={{ animationDelay: '0.5s' }}
+          >
+            <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] text-white">✓</span>
+            {OCCASION_NAMES[style]}
+          </div>
 
-        <div className="absolute bottom-10 left-6 z-40 w-[132px] -rotate-[8deg] rounded-[26px] bg-ink p-1.5 shadow-2xl">
-          <div className="relative aspect-[9/17] overflow-hidden rounded-[21px] bg-black">
-            <img key={who} src={exampleSelfie(who)} alt="" className="rise size-full object-cover" />
-            <span className="absolute top-1.5 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-black/70" />
-            <span key={`flash-${n}`} className="flash absolute inset-0 bg-white" />
-            <span className="absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold tracking-wide text-white/90 uppercase drop-shadow">
-              sua selfie
-            </span>
+          <div className="absolute bottom-10 left-6 z-40 w-[132px] -rotate-[8deg] rounded-[26px] bg-ink p-1.5 shadow-2xl">
+            <div className="relative aspect-[9/17] overflow-hidden rounded-[21px] bg-black">
+              <img key={who} src={exampleSelfie(who)} alt="" className="rise size-full object-cover" />
+              <span className="absolute top-1.5 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-black/70" />
+              <span key={`flash-${n}`} className="flash absolute inset-0 bg-white" />
+              <span className="absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold tracking-wide text-white/90 uppercase drop-shadow">
+                sua selfie
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="overflow-hidden border-t border-white/15 py-4">
+      <div className="overflow-hidden border-t border-white/15 py-4 short:py-3">
         <div className="marquee flex w-max gap-3 pr-3">
           {[0, 1].map((copy) =>
             Object.values(OCCASION_NAMES).map((name) => (

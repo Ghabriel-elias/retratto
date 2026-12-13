@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Bone } from '../components/Skeletons'
+import { Spinner } from '../components/Spinner'
 import { api, type Package, type Payment, type User } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { brl, creditsLabel } from '../lib/format'
@@ -413,10 +414,6 @@ function Card({ children, align = 'center' }: { children: ReactNode; align?: 'ce
 
 // Pix codes are valid for 30 minutes (config estudio.pix_minutes).
 const PIX_SECONDS = 30 * 60
-
-function Spinner() {
-  return <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-}
 
 function PixIcon() {
   return (
