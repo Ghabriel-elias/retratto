@@ -73,7 +73,7 @@ return [
 
     'custom' => [
         'email' => [
-            'unique' => 'Já existe uma conta com este e-mail. Use a aba Entrar ou o botão do Google.',
+            'unique' => 'Já existe uma conta com este e-mail.',
         ],
         'selfies' => [
             'required' => 'Adicione pelo menos 1 selfie.',

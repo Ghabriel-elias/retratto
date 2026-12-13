@@ -16,7 +16,7 @@ class MessagesTest extends TestCase
 
         $this->postJson('/api/register', ['name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'curta'])
             ->assertStatus(422)
-            ->assertJsonPath('errors.email.0', 'Já existe uma conta com este e-mail. Use a aba Entrar ou o botão do Google.')
+            ->assertJsonPath('errors.email.0', 'Já existe uma conta com este e-mail.')
             ->assertJsonPath('errors.password.0', 'A senha precisa ter pelo menos 8 caracteres.');
 
         $this->postJson('/api/register', ['name' => '', 'email' => 'x', 'password' => ''])
