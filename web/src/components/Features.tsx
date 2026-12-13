@@ -18,7 +18,7 @@ export function Features() {
           kicker="Velocidade"
           title="Da selfie ao retrato em segundos"
           text="Envie a selfie, escolha os estilos e veja cada foto sendo revelada na tela. Nada de agendar, se arrumar ou esperar a edição."
-          points={['De 10 a 30 segundos por pedido', 'Até 3 fotos por pedido, cada uma usa 1 crédito', 'Até 3 selfies para a IA conhecer melhor o seu rosto']}
+          points={['Fotos prontas em 10 a 30 segundos', 'Mais de uma selfie ajuda a IA a acertar o seu rosto']}
           picture={<Speed />}
         />
         <Row
