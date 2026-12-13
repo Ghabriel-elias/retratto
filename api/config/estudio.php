@@ -16,7 +16,7 @@ return [
     'daily_limit' => (int) env('DAILY_GENERATION_LIMIT', 60),
 
     // Generated photos are deleted after this many hours (LGPD: keep personal data only as long as needed).
-    'retention_hours' => (int) env('PHOTO_RETENTION_HOURS', 72),
+    'retention_hours' => (int) env('PHOTO_RETENTION_HOURS', 48),
 
     'max_selfies' => 3,
 

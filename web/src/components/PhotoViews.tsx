@@ -174,7 +174,7 @@ export function RevealDialog({
     body = (
       <>
         <Heading id={titleId} title={reveal.photos.length === 1 ? 'Sua foto foi revelada' : 'Suas fotos foram reveladas'}>
-          Baixe agora ou depois, em Minhas fotos. Cada foto fica disponível por 72 horas.
+          Baixe agora ou depois, em Minhas fotos. Cada foto fica disponível por 48 horas.
         </Heading>
         {reveal.failed.length > 0 && (
           <p className="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-deep">

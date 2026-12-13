@@ -46,7 +46,7 @@ export function Terms() {
             A foto 3x4 serve para currículo, crachá e cadastros. Ela <b>não</b> serve para RG, CNH, passaporte ou outros documentos
             oficiais, que exigem foto tirada pelo próprio órgão.
           </li>
-          <li>As fotos ficam em Minhas fotos por 72 horas. Baixe as que quiser guardar antes disso.</li>
+          <li>As fotos ficam em Minhas fotos por 48 horas. Baixe as que quiser guardar antes disso.</li>
         </ul>
       </Section>
 

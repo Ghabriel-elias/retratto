@@ -59,7 +59,7 @@ export function Privacy() {
       <Section title="Por quanto tempo guardamos">
         <ul>
           <li><b>Selfies:</b> não são gravadas. Ficam só na memória do servidor durante a geração e são descartadas assim que ela termina.</li>
-          <li><b>Fotos geradas:</b> ficam disponíveis por 72 horas e depois são apagadas automaticamente. Você pode apagar cada uma antes disso.</li>
+          <li><b>Fotos geradas:</b> ficam disponíveis por 48 horas e depois são apagadas automaticamente. Você pode apagar cada uma antes disso.</li>
           <li><b>Conta:</b> enquanto ela existir. Ao excluir a conta, ela e todas as fotos são apagadas na hora.</li>
           <li><b>Compras:</b> por 5 anos, mesmo depois que a conta é excluída, porque a lei exige guardar os registros de venda (cumprimento de obrigação legal, art. 7º, II). Depois da exclusão, o registro não fica mais ligado a você.</li>
           <li><b>Controle da foto grátis:</b> fica guardado mesmo depois que a conta é excluída, para que a mesma pessoa não receba outra foto grátis. Ele não contém seu e-mail nem seu IP, só a versão cifrada deles.</li>

@@ -21,7 +21,7 @@ export function Photos() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="display text-[clamp(36px,5vw,52px)]">Minhas fotos</h1>
-            <p className="mt-1 text-muted">Cada foto fica disponível por 72 horas. Baixe as que quiser guardar.</p>
+            <p className="mt-1 text-muted">Cada foto fica disponível por 48 horas. Baixe as que quiser guardar.</p>
           </div>
           {list.length > 0 && (
             <Link to="/estudio" className="btn min-h-10 bg-brand px-5 text-sm text-white hover:bg-brand-deep">

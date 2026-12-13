@@ -43,7 +43,7 @@ export function Features() {
           kicker="No celular"
           title="Do celular para o perfil, sem passar pelo computador"
           text="O Retratto foi feito para a tela do celular: tire a selfie, gere as fotos e baixe direto na galeria."
-          points={['Funciona no navegador, sem instalar aplicativo', 'Baixe em até 72 horas: depois disso as fotos são apagadas']}
+          points={['Funciona no navegador, sem instalar aplicativo', 'Baixe em até 48 horas: depois disso as fotos são apagadas']}
           picture={<Phone />}
         />
         <Row
@@ -308,7 +308,7 @@ function Phone() {
           <p className="display text-xl">Minhas fotos</p>
           <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-white">Nova foto</span>
         </div>
-        <p className="px-4 text-[11px] text-muted">Disponíveis por 72 h</p>
+        <p className="px-4 text-[11px] text-muted">Disponíveis por 48 h</p>
         <div className="grid grid-cols-2 gap-2.5 p-4 pt-2">
           {(['linkedin', 'formatura', '3x4'] as const).map((s) => (
             <div key={s}>
