@@ -325,35 +325,31 @@ export function Studio() {
                   const o = occasionOf(it.occasion)
                   if (!o || !catalog) return null
                   return (
-                    <li key={it.key} className="rounded-xl bg-[#f5f9fc] p-3 ring-1 ring-line sm:p-4">
-                      {/* Same layout as the example on the home page: the occasion's picture, its name and the quick actions. */}
-                      <div className="flex items-start gap-3 sm:gap-4">
-                        <div className="relative w-16 shrink-0 sm:w-24">
-                          <OccasionPicture id={o.id} />
-                          <span className="absolute -top-2 -left-2 grid size-7 place-items-center rounded-full bg-brand text-sm font-bold text-white ring-2 ring-white">
-                            {i + 1}
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <b className="block text-lg leading-tight">{o.name}</b>
-                          <p className="mt-0.5 text-sm text-muted">{o.description}</p>
-                          <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <button
-                              onClick={() => shuffle(it)}
-                              title="Sortear fundo, roupa e expressão"
-                              className="flex min-h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(3_30_50/0.7)] transition hover:bg-brand-deep active:translate-y-px"
-                            >
-                              <DiceIcon rolls={it.rolls} />
-                              Aleatório
-                            </button>
-                            <Stepper
-                              qty={it.qty}
-                              name={o.name}
-                              canAdd={total < max}
-                              onLess={() => changeQty(it.key, -1)}
-                              onMore={() => changeQty(it.key, 1)}
-                            />
+                    <li key={it.key} className="rounded-xl bg-[#f5f9fc] p-3 ring-1 ring-line">
+                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2.5">
+                        <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
+                          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</span>
+                          <div className="min-w-0">
+                            <b className="block truncate leading-7">{o.name}</b>
+                            <p className="text-xs text-muted">{o.description}</p>
                           </div>
+                        </div>
+                        <div className="ml-auto flex shrink-0 items-center gap-2">
+                          <Stepper
+                            qty={it.qty}
+                            name={o.name}
+                            canAdd={total < max}
+                            onLess={() => changeQty(it.key, -1)}
+                            onMore={() => changeQty(it.key, 1)}
+                          />
+                          <button
+                            onClick={() => shuffle(it)}
+                            title="Sortear fundo, roupa e expressão"
+                            className="order-first flex min-h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgb(3_30_50/0.7)] transition hover:bg-brand-deep active:translate-y-px"
+                          >
+                            <DiceIcon rolls={it.rolls} />
+                            Aleatório
+                          </button>
                         </div>
                       </div>
                       <div className="mt-3 grid gap-2 sm:grid-cols-3">
