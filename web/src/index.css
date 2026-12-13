@@ -327,3 +327,17 @@ label:has(> input[type="checkbox"]) {
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+@keyframes shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Scrollbars in the brand blue (inherited by every scrollable area). */
+html {
+  scrollbar-color: var(--color-brand) var(--color-brand-soft);
+}

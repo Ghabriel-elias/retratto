@@ -9,6 +9,8 @@ import { useAuth } from '../lib/auth'
 import { useAddPhotos, useDeletePhoto, useStyles } from '../lib/queries'
 import { DiceIcon, OccasionPicture, Pick } from '../components/StylePicker'
 
+const WELCOME_MS = 12000
+
 const MAX_SELFIES = 3
 
 // One combination in the order and how many photos of it to make (each one comes out a little different).
@@ -30,6 +32,12 @@ export function Studio() {
 
   const previews = useMemo(() => selfies.map((f) => URL.createObjectURL(f)), [selfies])
   useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
+  // The notice after confirming the e-mail goes away by itself; the bar at its bottom shows the time left.
+  useEffect(() => {
+    if (!welcome) return
+    const t = setTimeout(() => setWelcome(null), WELCOME_MS)
+    return () => clearTimeout(t)
+  }, [welcome])
   // Closing while the photos are being made only hides the dialog; the pill at the bottom brings it back.
   const closeReveal = useCallback(() => {
     setRevealOpen(false)
@@ -158,7 +166,7 @@ export function Studio() {
         {welcome && (
           <div
             role="status"
-            className={`develop relative mt-6 flex flex-col gap-4 rounded-2xl p-5 ring-1 sm:flex-row sm:items-center sm:p-6 ${
+            className={`develop relative mt-6 flex flex-col gap-4 overflow-hidden rounded-2xl p-5 ring-1 sm:flex-row sm:items-center sm:p-6 ${
               welcome.free ? 'bg-[#e5f5ea] text-[#1d6b37] ring-[#b7e3c4]' : 'bg-[#fff7e6] text-[#7a4a00] ring-[#f5d58a]'
             }`}
           >
@@ -186,6 +194,11 @@ export function Studio() {
                 Comprar créditos
               </Link>
             )}
+            <span
+              aria-hidden
+              style={{ animationDuration: `${WELCOME_MS}ms` }}
+              className={`absolute bottom-0 left-0 h-1 w-full origin-left animate-[shrink_linear_forwards] ${welcome.free ? 'bg-[#1d6b37]/40' : 'bg-[#f5a623]/60'}`}
+            />
             <button
               type="button"
               onClick={() => setWelcome(null)}
